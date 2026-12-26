@@ -70,6 +70,8 @@ private typealias CategoryBuilder = com.busted_moments.client.framework.config.C
 
 object Config {
     private val path: Path =
+        FabricLoader.configDir / "ecogg"
+    private val legacyPath: Path =
         FabricLoader.configDir / "fuy"
 
     val failed: MutableList<Pair<Path, Path>> = mutableListOf()
@@ -134,11 +136,18 @@ object Config {
         fun read(storage: Storage, block: Storage.(Json) -> Unit) {
             val str = storage.file.replace("{uuid}", mc().user.profileId.toString())
             val file = path / str
+            val legacyName = if (str == "eco_gg.json") "fuy_gg.json" else str
+            val legacyFile = legacyPath / legacyName
+            val readFile = when {
+                file.exists() -> file
+                legacyFile.exists() -> legacyFile
+                else -> file
+            }
             var json = files[str]
 
             try {
                 if (json == null) {
-                    json = Json.read(file).ofNullable()
+                    json = Json.read(readFile).ofNullable()
                     files[str] = json
                 }
 
@@ -160,12 +169,12 @@ object Config {
 
                 out.parent.createDirectories()
 
-                file.copyTo(
+                readFile.copyTo(
                     out,
                     overwrite = true
                 )
 
-                file.deleteIfExists()
+                readFile.deleteIfExists()
 
                 Client.error("Error reading config file $str! A backup has been moved to $out.", ex)
 
@@ -193,6 +202,8 @@ object Config {
     }
 
     fun write() {
+        path.createDirectories()
+
         val files: MutableMap<String, Json> = mutableMapOf()
         fun file(str: String): Json =
             files.computeIfAbsent(str) { Json() }
@@ -221,7 +232,7 @@ object Config {
 
     fun open(parent: Screen?): ConfigBuilder =
         ConfigBuilder.create()
-            .setTitle(Component.literal("fuy.gg | Configuration"))
+            .setTitle(Component.literal("eco.gg | Configuration"))
             .setSavingRunnable(this::write)
             .setShouldListSmoothScroll(true)
             .setShouldTabsSmoothScroll(true)

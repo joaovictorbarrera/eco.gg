@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "fuy_gg",
+  "id": "eco_gg",
   "version": "${version}",
-  "name": "fuy.gg",
+  "name": "eco.gg",
   "description": "",
-  "icon": "assets/fuy/WE_BUSTED_THE_MOMENTS.png",
+  "icon": "assets/ecogg/WE_BUSTED_THE_MOMENTS.png",
   "authors": [
     "Essentuan",
     "jhil"
@@ -18,7 +18,7 @@
         "value": "com.busted_moments.client.framework.config.ConfigScreen"
       }
     ],
-    "fuy_gg": [
+    "eco_gg": [
       {
         "adapter": "kotlin",
         "value": "com.busted_moments.client.Client"
@@ -26,9 +26,9 @@
     ]
   },
   "mixins": [
-    "fuy_gg.mixins.json"
+    "eco_gg.mixins.json"
   ],
-  "accessWidener" : "fuy_gg.accesswidener",
+  "accessWidener" : "eco_gg.accesswidener",
   "depends": {
     "wynntils": ">=${wynntils_version}",
     "cloth-config": ">=${cloth_config_version}",

@@ -1,11 +1,10 @@
-@file:Command("fuy")
-@file:Alias("fy")
+@file:Command("ecogg")
 
 package com.busted_moments.client.commands
 
 import com.busted_moments.client.commands.args.war.WarFilter
 import com.busted_moments.client.framework.config.Config
-import com.busted_moments.client.framework.text.FUY_PREFIX
+import com.busted_moments.client.framework.text.ECOGG_PREFIX
 import com.busted_moments.client.framework.text.Text
 import com.busted_moments.client.framework.text.Text.invoke
 import com.busted_moments.client.framework.text.Text.send
@@ -39,7 +38,7 @@ private fun CommandContext<*>.config() {
 private fun CommandContext<*>.wars(
     @Argument("Filter") filter: WarFilter
 ) {
-    FUY_PREFIX {
+    ECOGG_PREFIX {
         +"You have done ".gray
 
         val wars = WarModel.asSequence().filter { filter.test(it) }.count()
@@ -70,7 +69,7 @@ private fun CommandContext<*>.warDetails(
     val total = WarModel.filter { filter.test(it) }
     val wars = total.asReversed().asSequence().drop(page * WARS_PER_PAGE).take(WARS_PER_PAGE).toList()
 
-    FUY_PREFIX {
+    ECOGG_PREFIX {
         newLine()
         newLine()
 
@@ -164,7 +163,7 @@ private fun CommandContext<*>.warDetails(
             val hasPrevious = page > 0
 
             if (hasPrevious) {
-                +"⋘".white.onClick(ClickEvent.Action.RUN_COMMAND, "/fuy wars details page ${page - 1} $filter")
+                +"⋘".white.onClick(ClickEvent.Action.RUN_COMMAND, "/ecogg wars details page ${page - 1} $filter")
             } else {
                 +"⋘".darkGray.strikethrough
             }
@@ -177,7 +176,7 @@ private fun CommandContext<*>.warDetails(
             +"   ".reset
 
             if (hasNext) {
-                +"⋙".white.onClick(ClickEvent.Action.RUN_COMMAND, "/fuy wars details page ${page + 1} $filter")
+                +"⋙".white.onClick(ClickEvent.Action.RUN_COMMAND, "/ecogg wars details page ${page + 1} $filter")
             } else {
                 +"⋙".darkGray.strikethrough
             }

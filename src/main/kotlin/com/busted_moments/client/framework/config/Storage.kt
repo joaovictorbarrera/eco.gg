@@ -20,7 +20,7 @@ interface Storage : Model<Json> {
                 value
             else
                 "$value.json"
-        } ?: "fuy_gg.json"
+        } ?: "eco_gg.json"
 
     val category: String
         get() = this::class.tags[Category::class]?.value ?: "General"

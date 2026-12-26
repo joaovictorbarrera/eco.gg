@@ -31,7 +31,7 @@ public abstract class WynntilsModMixin {
       Client.INSTANCE.init();
 
       FabricLoader.getInstance().getEntrypointContainers(
-              "fuy_gg",
+              "eco_gg",
               Extension.class
       ).forEach(it -> {
          if (it.getEntrypoint() != Client.INSTANCE)

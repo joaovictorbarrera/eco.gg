@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = TerritoryModel.class, remap = false)
 public abstract class TerritoryModelMixin {
     @Inject(method = "lambda$updateTerritoryInfoMap$8", at = @At("TAIL"))
-    private void fuygg$refreshTerritoryListAfterDownload(CallbackInfo ci) {
+    private void ecogg$refreshTerritoryListAfterDownload(CallbackInfo ci) {
         TerritoryList.INSTANCE.refreshFromWynntils();
     }
 
     @Inject(method = "onAdvancementUpdate", at = @At("TAIL"))
-    private void fuygg$refreshTerritoryListAfterAdvancement(
+    private void ecogg$refreshTerritoryListAfterAdvancement(
             AdvancementUpdateEvent event,
             CallbackInfo ci
     ) {
