@@ -160,27 +160,6 @@ class Split(
     )
 }
 
-private fun Context.batch(
-    font: Font,
-    part: TextPart,
-    x: Float,
-    y: Float,
-    dropShadow: Boolean
-) {
-    font.drawInBatch(
-        part,
-        x,
-        y,
-        part.color,
-        dropShadow,
-        pose.last().pose(),
-        buffer,
-        Font.DisplayMode.SEE_THROUGH,
-        0,
-        15728880
-    )
-}
-
 private val SHADOW_DATA = CommonColors.BLACK.asInt().toLong() shl 32
 
 private fun Context.render(
@@ -194,15 +173,15 @@ private fun Context.render(
         val before = part.color
         part.color = CommonColors.BLACK.withAlpha((before ushr 24) and 255).asInt()
 
-        batch(font, part, x - 1f, y, false)
-        batch(font, part,  x + 1, y, false)
-        batch(font, part, x, y - 1f, false)
-        batch(font, part, x, y + 1f, false)
+        graphics.drawString(font, part, x.toInt() - 1, y.toInt(), part.color, false)
+        graphics.drawString(font, part, x.toInt() + 1, y.toInt(), part.color, false)
+        graphics.drawString(font, part, x.toInt(), y.toInt() - 1, part.color, false)
+        graphics.drawString(font, part, x.toInt(), y.toInt() + 1, part.color, false)
 
         part.color = before
     }
 
-    batch(font, part, x, y, style == TextShadow.NORMAL)
+    graphics.drawString(font, part, x.toInt(), y.toInt(), part.color, style == TextShadow.NORMAL)
 }
 
 private fun Context.draw(
@@ -255,36 +234,39 @@ fun Context.text(
     scale: Float = 1f
 ) {
     val font = TextRenderer.font
+    val pose = graphics.pose()
 
-    pose.pushPose()
-    pose.translate(x, y, 0f)
-    pose.scale(scale, scale, 0f)
+    pose.pushMatrix()
+    pose.translate(x, y)
+    pose.scale(scale, scale)
 
-    for (i in text.indices) {
-        val line = text[i]
+    try {
+        for (i in text.indices) {
+            val line = text[i]
 
-        val renderX: Float = when (horizontalAlignment) {
-            HorizontalAlignment.LEFT -> 0f
-            HorizontalAlignment.CENTER -> -(line.width / 2f)
-            HorizontalAlignment.RIGHT -> -line.width
+            val renderX: Float = when (horizontalAlignment) {
+                HorizontalAlignment.LEFT -> 0f
+                HorizontalAlignment.CENTER -> -(line.width / 2f)
+                HorizontalAlignment.RIGHT -> -line.width
+            }
+
+            val renderY: Float = when (verticalAlignment) {
+                VerticalAlignment.TOP -> 0f
+                VerticalAlignment.MIDDLE -> -4f
+                VerticalAlignment.BOTTOM -> -9f
+            } + (9f * i)
+
+            line(
+                font,
+                line,
+                renderX,
+                renderY,
+                style
+            )
         }
-
-        val renderY: Float = when (verticalAlignment) {
-            VerticalAlignment.TOP -> 0f
-            VerticalAlignment.MIDDLE -> -4f
-            VerticalAlignment.BOTTOM -> -9f
-        } + (9f * i)
-
-        line(
-            font,
-            line,
-            renderX,
-            renderY,
-            style
-        )
+    } finally {
+        pose.popMatrix()
     }
-
-    pose.popPose()
 }
 
 fun Context.text(

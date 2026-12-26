@@ -6,21 +6,15 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.client.resources.sounds.SoundInstance.Attenuation
 import net.minecraft.core.Holder
-import net.minecraft.core.Position
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
-import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.RandomSource
-import net.minecraft.world.phys.Vec3
-import org.joml.Vector3f
 import kotlin.jvm.optionals.getOrNull
 
 object Sounds : Collection<SoundEvent> {
-    val MYTHIC_FOUND = register("wynntils:misc.mythic-found")
-
     override val size: Int
         get() = BuiltInRegistries.SOUND_EVENT.size()
 

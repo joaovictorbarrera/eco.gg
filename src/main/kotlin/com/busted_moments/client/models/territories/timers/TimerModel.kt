@@ -143,11 +143,6 @@ object TimerModel : Set<AttackTimer> {
     }
 
     @Subscribe
-    private fun TerritoryEvent.Captured.on() {
-        timers.lock { removeAll(territory) }
-    }
-
-    @Subscribe
     private fun TerritoryEvent.Changed.on() {
         timers.lock { removeAll(territory) }
     }

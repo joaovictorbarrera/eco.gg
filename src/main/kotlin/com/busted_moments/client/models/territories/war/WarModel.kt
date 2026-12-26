@@ -85,7 +85,7 @@ object WarModel : Storage, Iterable<War.Results> {
             WarEvent.End(it, WarEvent.End.Cause.WYNNTILS_END).post()
         }
 
-        return War(territory, Date(info.initialState.timestamp)).also { war ->
+        return War(territory).also { war ->
             current = war
             WarEvent.Enter(war).post()
             val state = info.initialState

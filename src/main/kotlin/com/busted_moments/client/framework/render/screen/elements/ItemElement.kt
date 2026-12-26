@@ -27,12 +27,10 @@ abstract class ItemElement : Element<Screen.Context>(), Sizable {
         if (stack.item == Items.AIR)
             return false
 
-        ctx.pose.pushPose()
-        ctx.pose.translate(x, y, 0f)
-
+        ctx.graphics.pose().pushMatrix()
+        ctx.graphics.pose().translate(x, y)
         ctx.graphics.renderItem(stack, 0, 0)
-
-        ctx.pose.popPose()
+        ctx.graphics.pose().popMatrix()
 
         if (tooltip && contains(ctx))
             ctx.graphics.setTooltipForNextFrame(

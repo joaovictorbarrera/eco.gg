@@ -8,13 +8,11 @@ import com.busted_moments.client.models.territories.war.events.WarEvent
 import net.essentuan.esl.json.Json
 import net.essentuan.esl.model.annotations.Ignored
 import net.essentuan.esl.time.duration.Duration
-import net.essentuan.esl.time.extensions.timeSince
 import java.util.Date
 import java.util.UUID
 
 class War(
-    val territory: Territory,
-    val enteredAt: Date
+    val territory: Territory
 ) {
     lateinit var tower: Tower
         internal set
@@ -50,30 +48,6 @@ class War(
             WarEvent.TowerUpdate(this, update).post()
         } else if (active)
             tower.update(this, stats, at)
-    }
-
-    fun dps(duration: Duration): Double = when {
-        !::startedAt.isInitialized || !::tower.isInitialized || tower.size < 2 -> 0.0
-        duration.isForever -> (tower.initial.ehp - tower.stats.ehp) / startedAt.timeSince().toSeconds()
-        else -> {
-            var first: Tower.Stats? = null
-            var last: Tower.Stats? = null
-
-            for (update in tower) {
-                if (update.at.timeSince() > duration)
-                    continue
-
-                if (first == null)
-                    first = update.before
-
-                last = update.after
-            }
-
-            if (first == null || last == null)
-                0.0
-            else
-                (first.ehp - last.ehp) / duration.toSeconds()
-        }
     }
 
     data class Results(

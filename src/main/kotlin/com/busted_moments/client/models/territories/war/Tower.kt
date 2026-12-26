@@ -1,17 +1,12 @@
 package com.busted_moments.client.models.territories.war
 
-import com.busted_moments.client.Patterns
 import com.busted_moments.client.framework.events.post
 import com.busted_moments.client.framework.text.Text
-import com.busted_moments.client.framework.text.Text.matches
-import com.busted_moments.client.framework.text.get
 import com.busted_moments.client.framework.util.Numbers.escapeCommas
 import com.busted_moments.client.framework.util.Numbers.toCommaString
 import com.busted_moments.client.models.territories.war.events.WarEvent
-import com.wynntils.core.text.StyledText
 import net.essentuan.esl.json.Json
 import java.util.Date
-import kotlin.math.abs
 import kotlin.math.floor
 
 data class Tower(
@@ -69,38 +64,11 @@ data class Tower(
             }
         }
 
-        companion object {
-            operator fun invoke(text: StyledText): Stats? {
-                text.matches {
-                    Patterns.TOWER_STATS {
-                        return Stats(
-                            group("health")!!.toLong(),
-                            group("defense")!!.toFloat(),
-                            group("damagemin")!!.toInt(),
-                            group("damagemax")!!.toInt(),
-                            group("attackspeed")!!.toFloat()
-                        )
-                    }
-                }
-
-                return null
-            }
-        }
     }
 
     data class Update(
         val at: Date,
         val before: Stats,
         val after: Stats
-    ) {
-        inline fun <T : Number> difference(stat: (Stats) -> T, extractor: (Double) -> T): T {
-            return extractor(
-                abs(
-                    floor(
-                        stat(before).toDouble() - stat(after).toDouble()
-                    )
-                )
-            )
-        }
-    }
+    )
 }

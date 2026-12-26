@@ -12,9 +12,12 @@ import com.busted_moments.client.models.territories.eco.TerritoryScanner
 import com.busted_moments.client.models.territories.war.WarModel
 import net.essentuan.esl.time.duration.Duration
 import net.essentuan.esl.time.duration.ms
+import net.minecraft.core.component.DataComponents
+import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 
 private const val LOADOUT_SLOT = 36
 
@@ -60,10 +63,21 @@ class ManageTerritoriesScreen(
             x = this@renderSidebar.x + ((50.pct of this@renderSidebar.width) - (50.pct of this.width))
             y = this@renderSidebar.y + this@renderSidebar.height - 5 - this.height
 
-            stack = scanner.contents.getOrNull(LOADOUT_SLOT) ?: return@item false
+            val loadout = scanner.contents.getOrNull(LOADOUT_SLOT)
+            stack = if (loadout == null || loadout.isEmpty) {
+                ItemStack(Items.BARRIER).apply {
+                    set(DataComponents.CUSTOM_NAME, Component.literal("Loadouts require a higher guild rank"))
+                }
+            } else {
+                loadout
+            }
             tooltip = true
 
             click { _, _, _ ->
+                val current = scanner.contents.getOrNull(LOADOUT_SLOT)
+                if (current == null || current.isEmpty)
+                    return@click false
+
                 scanner.click(LOADOUT_SLOT)
 
                 true
