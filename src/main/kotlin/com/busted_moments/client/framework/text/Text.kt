@@ -38,10 +38,10 @@ import kotlin.reflect.KProperty
 
 typealias TextParts = List<TextPart>
 
-val FUY_PREFIX: TextParts = Text.parts {
+val ECOGG_PREFIX: TextParts = Text.parts {
     transpose(Fonts.Pill) {
         +Fonts.Pill.OPEN.color(Color(255, 238, 143))
-        +"FUYGG"
+        +"ECOGG"
         +Fonts.Pill.CLOSE
     }
 

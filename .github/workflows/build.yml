@@ -43,7 +43,7 @@ jobs:
       - name: Upload build jar
         uses: actions/upload-artifact@v4
         with:
-          name: "[CI-${{ env.SHORT_SHA }}][${{ env.BRANCH }}]fuy_gg.zip"
+          name: "[CI-${{ env.SHORT_SHA }}][${{ env.BRANCH }}]eco_gg.zip"
           path: build/libs/
 
       - name: Create Release
@@ -52,4 +52,4 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: "v${{ env.MOD_VERSION }}"
-          files: "**/build/libs/fuy.gg-*.jar"
+          files: "**/build/libs/eco.gg-*.jar"

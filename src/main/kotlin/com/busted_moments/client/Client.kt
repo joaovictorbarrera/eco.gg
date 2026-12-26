@@ -29,19 +29,19 @@ import java.util.Optional
 import kotlin.system.exitProcess
 
 @Scan("com.busted_moments.client")
-object Client : Extension, ModContainer, Logger by LoggerFactory.getLogger("fuy_gg") {
+object Client : Extension, ModContainer, Logger by LoggerFactory.getLogger("eco_gg") {
     private lateinit var container: ModContainer
 
     @Override
     @OptIn(DelicateCoroutinesApi::class)
     override fun init() {
         container = FabricLoader
-            .getModContainer("fuy_gg")
-            .orElseThrow { IllegalStateException("Where is fuy.gg? :(") }
+            .getModContainer("eco_gg")
+            .orElseThrow { IllegalStateException("Where is eco.gg? :(") }
 
         Reflections.register(
             *FabricLoader
-                .getEntrypointContainers("fuy_gg", Extension::class.java)
+                .getEntrypointContainers("eco_gg", Extension::class.java)
                 .asSequence()
                 .map { it.entrypoint }
                 .onEach {

@@ -50,7 +50,7 @@ interface Texture : Sizable {
             name: String,
             width: Int,
             height: Int,
-            key: String = "fuy",
+            key: String = "ecogg",
             folder: String = "textures"
         ) = Texture(
             Identifier.fromNamespaceAndPath(

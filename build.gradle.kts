@@ -55,7 +55,7 @@ version = "$mod_version+MC-${minecraft_version}"
 group = maven_group
 
 loom {
-    accessWidenerPath = file("src/main/resources/fuy_gg.accesswidener")
+    accessWidenerPath = file("src/main/resources/eco_gg.accesswidener")
 }
 
 repositories {
@@ -241,7 +241,7 @@ tasks {
 publishing {
     publications {
         create<MavenPublication>("maven") {
-            artifactId = "fuy_gg"
+            artifactId = "eco_gg"
 
             from(components["java"])
         }

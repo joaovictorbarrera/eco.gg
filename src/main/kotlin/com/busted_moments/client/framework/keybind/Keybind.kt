@@ -15,11 +15,11 @@ private val HELD_DURATION = 750.ms
 abstract class Keybind(
     name: String,
     default: Int,
-    category: String = "fuy.gg"
+    category: String = "eco.gg"
 ) : KeyMapping(
     name,
     default,
-    KeyMapping.Category.register(Identifier.fromNamespaceAndPath("fuy", category))
+    KeyMapping.Category.register(Identifier.fromNamespaceAndPath("eco_gg", category))
 ) {
     private var heldAt: Date = Date(0)
 

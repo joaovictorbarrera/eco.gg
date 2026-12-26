@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "fuy.gg"
+rootProject.name = "eco.gg"
