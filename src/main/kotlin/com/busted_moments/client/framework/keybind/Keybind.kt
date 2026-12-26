@@ -7,6 +7,7 @@ import net.essentuan.esl.time.duration.ms
 import net.essentuan.esl.time.extensions.timeSince
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper
 import net.minecraft.client.KeyMapping
+import net.minecraft.resources.Identifier
 import java.util.Date
 
 private val HELD_DURATION = 750.ms
@@ -18,7 +19,7 @@ abstract class Keybind(
 ) : KeyMapping(
     name,
     default,
-    category
+    KeyMapping.Category.register(Identifier.fromNamespaceAndPath("fuy", category))
 ) {
     private var heldAt: Date = Date(0)
 

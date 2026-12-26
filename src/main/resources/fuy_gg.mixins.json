@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.busted_moments.mixin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
   "injectors": {
     "defaultRequire": 1
   },
@@ -14,6 +14,7 @@
     "GuildAttackTimerModelMixin",
     "PersistedManagerMixin",
     "PersistedValueMixin",
+    "ReflectionsMixin",
     "SubscribeEventListenerMixin",
     "TerritoryModelMixin",
     "UpdateServiceMixin",
@@ -21,22 +22,18 @@
     "accessors.PartStyleAccessor",
     "accessors.StyledTextPartAccessor",
     "accessors.TerritoryModelAccessor",
-    "extensions.AttackTimerExtension",
     "extensions.ChatMessageEventExtension",
     "extensions.CustomColorExtension",
-    "extensions.TerritoryInfoExtension",
     "extensions.TextureExtension",
     "extensions.ValuableFoundEventExtension",
     "invoker.FeatureManagerInvoker",
     "invoker.FunctionManagerInvoker",
-    "invoker.OverlayManagerInvoker",
-    "invoker.TerritoryPoiInvoker"
+    "invoker.OverlayManagerInvoker"
   ],
   "client": [
     "ChatScreenMixin",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",
-    "GuildMapScreenMixin",
     "MinecraftMixin",
     "accessors.MinecraftAccessor"
   ]

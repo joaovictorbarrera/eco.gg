@@ -1,11 +1,10 @@
 package com.busted_moments.mixin.extensions;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynntils.services.map.pois.TerritoryPoi;
 import com.wynntils.utils.render.Texture;
 import net.essentuan.esl.color.Color;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Implements;
 import org.spongepowered.asm.mixin.Interface;
@@ -14,7 +13,7 @@ import org.spongepowered.asm.mixin.Shadow;
 
 @Mixin(value = Texture.class, remap = false)
 public abstract class TextureExtension implements com.busted_moments.client.framework.render.Texture {
-   @Shadow public abstract ResourceLocation resource();
+   @Shadow public abstract Identifier identifier();
 
    @Shadow public abstract int width();
 
@@ -22,8 +21,8 @@ public abstract class TextureExtension implements com.busted_moments.client.fram
 
    @NotNull
    @Override
-   public ResourceLocation getResource() {
-      return this.resource();
+   public Identifier getResource() {
+      return this.identifier();
    }
 
    @Override
@@ -37,13 +36,12 @@ public abstract class TextureExtension implements com.busted_moments.client.fram
    }
 
    @Override
-   public void render(@NotNull PoseStack poseStack, float x, float y, float z, float width, float height, int ux, int uy, Color color) {
+   public void render(@NotNull GuiGraphics graphics, float x, float y, float width, float height, int ux, int uy, Color color) {
       com.busted_moments.client.framework.render.Texture.DefaultImpls.render(
               this,
-              poseStack,
+              graphics,
               x,
               y,
-              z,
               width,
               height,
               ux,
@@ -52,20 +50,4 @@ public abstract class TextureExtension implements com.busted_moments.client.fram
       );
    }
 
-    @Override
-   public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource.BufferSource bufferSource, float x, float y, float z, float width, float height, int ux, int uy, Color color) {
-      com.busted_moments.client.framework.render.Texture.DefaultImpls.render(
-              this,
-              poseStack,
-              bufferSource,
-              x,
-              y,
-              z,
-              width,
-              height,
-              ux,
-              uy,
-              color
-      );
-   }
 }

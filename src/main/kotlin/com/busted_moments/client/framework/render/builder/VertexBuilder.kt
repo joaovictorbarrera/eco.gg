@@ -9,8 +9,6 @@ interface VertexBuilder {
     var uv: FloatPair
     var normal: Vec3f
 
-    val shader: Shader
-
     fun begin(pos: Vec3f): Vertex
 
     fun begin(x: Float, y: Float, z: Float): Vertex =

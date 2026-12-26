@@ -2,7 +2,7 @@ package com.busted_moments.client.framework.sounds
 
 import net.essentuan.esl.encoding.StringBasedEncoder
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
 import java.lang.reflect.AnnotatedElement
 import java.lang.reflect.Type
@@ -17,7 +17,7 @@ object SoundWriter : StringBasedEncoder<SoundEvent>() {
         vararg typeArgs: Type
     ): SoundEvent? {
         return BuiltInRegistries.SOUND_EVENT.get(
-            ResourceLocation.parse(obj)
+            Identifier.parse(obj)
         ).getOrNull()?.value()
     }
 

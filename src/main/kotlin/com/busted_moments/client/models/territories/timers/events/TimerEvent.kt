@@ -1,6 +1,6 @@
 package com.busted_moments.client.models.territories.timers.events
 
-import com.busted_moments.buster.types.guilds.AttackTimer
+import com.busted_moments.client.models.territories.timers.AttackTimer
 import net.neoforged.bus.api.Event
 
 abstract class TimerEvent(
@@ -11,6 +11,6 @@ abstract class TimerEvent(
 
     enum class Source {
         CHAT,
-        BUSTER
+        SCOREBOARD
     }
 }

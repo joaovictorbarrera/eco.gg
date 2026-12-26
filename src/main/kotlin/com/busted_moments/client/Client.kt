@@ -1,6 +1,5 @@
 package com.busted_moments.client
 
-import com.busted_moments.buster.Buster
 import com.busted_moments.client.framework.Extension
 import com.busted_moments.client.framework.FabricLoader
 import com.busted_moments.client.framework.Scan
@@ -53,8 +52,6 @@ object Client : Extension, ModContainer, Logger by LoggerFactory.getLogger("fuy_
                 .flatMap { it.scan.asIterable() }
                 .toTypedArray()
         )
-        Buster
-
         Scheduler.apply {
             capacity = 50
             DISPATCHER = GlobalScope

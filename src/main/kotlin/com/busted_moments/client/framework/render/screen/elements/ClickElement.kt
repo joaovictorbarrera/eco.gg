@@ -8,6 +8,7 @@ import com.busted_moments.client.framework.render.Renderer
 import com.busted_moments.client.framework.render.Renderer.Companion.contains
 import com.busted_moments.client.framework.render.Sizable
 import com.busted_moments.client.framework.render.screen.Screen
+import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.gui.components.events.GuiEventListener
 import org.joml.Matrix4f
 import kotlin.experimental.ExperimentalTypeInference
@@ -21,8 +22,9 @@ abstract class ClickElement<T>(
     private var added = false
     private var matrix4f: Matrix4f = EMPTY
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean =
-        obj.contains(mouseX.toFloat(), mouseY.toFloat(), matrix4f) && click(mouseX, mouseY, button)
+    override fun mouseClicked(event: MouseButtonEvent, isDoubleClick: Boolean): Boolean =
+        obj.contains(event.x().toFloat(), event.y().toFloat(), matrix4f) &&
+            click(event.x(), event.y(), event.button())
 
     override fun isMouseOver(mouseX: Double, mouseY: Double): Boolean =
         obj.contains(mouseX.toFloat(), mouseY.toFloat(), matrix4f)

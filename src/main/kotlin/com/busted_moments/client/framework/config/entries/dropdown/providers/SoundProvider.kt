@@ -4,14 +4,14 @@ import com.busted_moments.client.framework.config.entries.dropdown.Dropdown
 import com.busted_moments.client.framework.text.Text
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
 import kotlin.jvm.optionals.getOrNull
 
 object SoundProvider : Dropdown.Provider<SoundEvent> {
     override fun get(key: String): SoundEvent? {
         return BuiltInRegistries.SOUND_EVENT.get(
-            ResourceLocation.parse(
+            Identifier.parse(
                 key
             )
         ).getOrNull()?.value()

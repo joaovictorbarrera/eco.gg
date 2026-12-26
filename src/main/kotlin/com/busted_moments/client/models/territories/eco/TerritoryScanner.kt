@@ -88,7 +88,7 @@ abstract class TerritoryScanner(
 
     @Subscribe(priority = EventPriority.HIGHEST)
     fun ContainerSetContentEvent.Pre.on() = inline {
-        if (containerId != containerId || items == null || items.isEmpty())
+        if (this@TerritoryScanner.container != containerId || items == null || items.isEmpty())
             return@inline
 
         refreshed = true

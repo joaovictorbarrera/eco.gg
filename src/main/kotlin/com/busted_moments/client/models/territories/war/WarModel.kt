@@ -1,191 +1,107 @@
 package com.busted_moments.client.models.territories.war
 
-import com.busted_moments.buster.api.Territory
-import com.busted_moments.client.Patterns
-import com.busted_moments.client.buster.events.TerritoryEvent
 import com.busted_moments.client.framework.config.Storage
 import com.busted_moments.client.framework.config.account
+import com.busted_moments.client.framework.config.annotations.Category
 import com.busted_moments.client.framework.config.annotations.File
 import com.busted_moments.client.framework.config.annotations.Persistent
 import com.busted_moments.client.framework.events.Subscribe
 import com.busted_moments.client.framework.events.post
-import com.wynntils.core.text.type.StyleType
-import com.busted_moments.client.framework.text.Text
-import com.busted_moments.client.framework.text.Text.matches
-import com.busted_moments.client.framework.text.getValue
+import com.busted_moments.client.models.territories.TerritoryList
 import com.busted_moments.client.models.territories.TerritoryModel
 import com.busted_moments.client.models.territories.war.events.WarEvent
-import com.busted_moments.client.models.territories.war.events.WarTextEvent
-import com.wynntils.handlers.chat.event.ChatMessageEvent
-import com.wynntils.mc.event.BossHealthUpdateEvent
+import com.wynntils.core.components.Models
 import com.wynntils.mc.event.TickEvent
-import com.wynntils.models.character.event.CharacterDeathEvent
-import com.wynntils.models.worlds.event.WorldStateEvent
-import com.wynntils.models.worlds.type.WorldState
-import com.wynntils.utils.mc.McUtils.mc
-import net.essentuan.esl.other.lock
-import net.minecraft.network.chat.Component
-import net.minecraft.network.protocol.game.ClientboundBossEventPacket
-import net.minecraft.world.BossEvent
-import net.minecraft.world.scores.DisplaySlot
+import com.wynntils.models.war.event.GuildWarEvent
+import com.wynntils.models.war.type.WarBattleInfo
+import com.wynntils.models.war.type.WarTowerState
 import net.neoforged.bus.api.EventPriority
 import java.util.Date
-import java.util.UUID
 
 @File("{uuid}")
-object WarModel : Storage, ClientboundBossEventPacket.Handler, Iterable<War.Results> {
+@Category("War")
+object WarModel : Storage, Iterable<War.Results> {
     @Persistent
     private var wars: MutableList<War.Results> by account { mutableListOf() }
 
     var current: War? = null
         private set
 
-    private lateinit var lastTerritory: Territory
+    @Subscribe
+    private fun GuildWarEvent.Started.on() {
+        start(warBattleInfo)
+    }
+
+    @Subscribe
+    private fun TickEvent.on() {
+        val info = Models.GuildWarTower.warBattleInfo.orElse(null) ?: return
+        val war = start(info) ?: return
+        val state = info.currentState
+        war.update(state.toStats(), Date(state.timestamp))
+    }
+
+    @Subscribe
+    private fun GuildWarEvent.Ended.on() {
+        val info = warBattleInfo
+        val war = start(info) ?: return
+        val state = info.currentState
+        war.update(state.toStats(), Date(state.timestamp))
+        WarEvent.End(war, WarEvent.End.Cause.WYNNTILS_END).post()
+
+        if (current === war)
+            current = null
+    }
 
     @Subscribe(priority = EventPriority.LOWEST)
     private fun WarEvent.End.on() {
-        current?.let {
-            it.endedAt = Date()
-
-            if (it.hasStarted)
-                synchronized(wars) {
-                    wars += War.Results(
-                        war.startedAt,
-                        war.endedAt,
-                        war.territory.name,
-                        war.territory.owner.uuid,
-                        it.tower.initial,
-                        it.tower.stats
-                    )
-                }
-        }
-    }
-
-    @Subscribe(receiveCanceled = true)
-    private fun BossHealthUpdateEvent.on() {
-        packet.dispatch(WarModel)
-    }
-
-    override fun add(
-        id: UUID,
-        name: Component,
-        progress: Float,
-        color: BossEvent.BossBarColor,
-        overlay: BossEvent.BossBarOverlay,
-        darkenScreen: Boolean,
-        playMusic: Boolean,
-        createWorldFog: Boolean
-    ) {
-        current?.update(Tower.Stats(Text(name)) ?: return)
-    }
-
-    override fun updateName(id: UUID, name: Component) {
-        current?.update(Tower.Stats(Text(name)) ?: return)
-    }
-
-    @Subscribe
-    private fun WarTextEvent.Appear.on() {
-        if (current == null)
-            War(lastTerritory, Date())
-                .also {
-                    current = it
-                    WarEvent.Enter(it).post()
-                }
-    }
-
-    @Subscribe
-    private fun WarTextEvent.Vanish.on() {
-        current = null
-    }
-
-    @Subscribe
-    private fun ChatMessageEvent.Match.on() {
-        message.matches {
-            mutate(Text::normalized) {
-                any(
-                    Patterns.TERRITORY_CONTROL,
-                    Patterns.TERRITORY_CAPTURED,
-                    style = StyleType.DEFAULT
-                ) {
-                    TerritoryEvent.Captured(
-                        group("territory")!!,
-                        group("guild")!!
-                    ).post()
-
-                    return
-                }
-
-                Patterns.WAR_SUCCESS(StyleType.DEFAULT) {
-                    val territory by this
-
-                    if (current == null || territory != current!!.territory.name || !current!!.hasStarted || current!!.hasEnded)
-                        return
-
-                    val last = current!!.tower.stats
-                    if (last.health != 0L)
-                        current!!.update(last.copy(health = 0))
-
-                    WarEvent.End(current!!, WarEvent.End.Cause.KILLED).post()
-
-                    return
-                }
-            }
-        }
-    }
-
-    @Subscribe
-    private fun WorldStateEvent.on() {
-        if (current?.active == true && newState != WorldState.WORLD)
-            WarEvent.End(current!!, WarEvent.End.Cause.HUB).post()
-    }
-
-    @Subscribe
-    private fun CharacterDeathEvent.on() {
-        if (current?.active == true)
-            WarEvent.End(current!!, WarEvent.End.Cause.DEATH).post()
-    }
-
-    @Subscribe
-    private fun TerritoryEvent.Captured.on() {
-        if (current?.active == true && current!!.territory.name == territory)
-            WarEvent.End(current!!, WarEvent.End.Cause.CAPTURED).post()
-    }
-
-    private var hadWarText: Boolean = false
-
-    private val isWarTextVisible: Boolean
-        get() {
-            val scoreboard = mc().level!!.scoreboard
-            val objective = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR) ?: return false
-
-            for (score in scoreboard.listPlayerScores(objective)) {
-                val line = Text(score.ownerName()).normalized
-
-                if (line.contains("War:"))
-                    return true
-            }
-
-            return false
-        }
-
-    @Subscribe(priority = EventPriority.LOWEST)
-    private fun TickEvent.on() {
-        val territory = TerritoryModel.inside
-        if (territory != null)
-            lastTerritory = territory
-
-        val visible = isWarTextVisible
-        if (visible == hadWarText)
+        if (current !== war || war.hasEnded)
             return
 
-        if (visible)
-            WarTextEvent.Appear().post()
-        else
-            WarTextEvent.Vanish().post()
+        war.endedAt = Date()
 
-        hadWarText = visible
+        if (war.hasStarted)
+            synchronized(wars) {
+                wars += War.Results(
+                    war.startedAt,
+                    war.endedAt,
+                    war.territory.name,
+                    war.territory.owner.uuid,
+                    war.tower.initial,
+                    war.tower.stats
+                )
+            }
     }
 
+    private fun start(info: WarBattleInfo): War? {
+        val existing = current
+        if (existing?.territory?.name == info.territory)
+            return existing
+
+        val territory = TerritoryList[info.territory]
+            ?: TerritoryModel.inside?.takeIf { it.name == info.territory }
+            ?: return null
+
+        existing?.takeIf { it.active }?.let {
+            WarEvent.End(it, WarEvent.End.Cause.WYNNTILS_END).post()
+        }
+
+        return War(territory, Date(info.initialState.timestamp)).also { war ->
+            current = war
+            WarEvent.Enter(war).post()
+            val state = info.initialState
+            war.update(state.toStats(), Date(state.timestamp))
+        }
+    }
+
+    private fun WarTowerState.toStats(): Tower.Stats =
+        Tower.Stats(
+            health,
+            defense.toFloat(),
+            damage.low(),
+            damage.high(),
+            attackSpeed.toFloat()
+        )
+
     override fun iterator(): Iterator<War.Results> =
-        wars.lock { toList() }.iterator()
+        synchronized(wars) { wars.toList() }.iterator()
 }

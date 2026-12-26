@@ -7,5 +7,5 @@ typealias Inputs = InputConstants
 
 object Key {
     fun isDown(key: Int): Boolean =
-        Inputs.isKeyDown(mc().window.window, key)
+        Inputs.isKeyDown(mc().getWindow(), key)
 }

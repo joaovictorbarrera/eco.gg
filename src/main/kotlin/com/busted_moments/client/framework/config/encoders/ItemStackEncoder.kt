@@ -5,6 +5,7 @@ import com.wynntils.utils.mc.McUtils.mc
 import net.essentuan.esl.encoding.StringBasedEncoder
 import net.essentuan.esl.other.Base64
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.nbt.NbtOps
 import net.minecraft.nbt.TagParser
 import net.minecraft.world.item.ItemStack
 import java.lang.reflect.AnnotatedElement
@@ -22,7 +23,10 @@ object ItemStackEncoder : StringBasedEncoder<ItemStack>() {
         BuiltInRegistries.REGISTRY
 
         return Base64.encode(
-            obj.save(mc().registry).toString())
+            ItemStack.CODEC.encodeStart(mc().registry.createSerializationContext(NbtOps.INSTANCE), obj)
+                .getOrThrow()
+                .toString()
+        )
     }
 
     override fun decode(
@@ -32,9 +36,10 @@ object ItemStackEncoder : StringBasedEncoder<ItemStack>() {
         element: AnnotatedElement,
         vararg typeArgs: Type
     ): ItemStack? {
-        return ItemStack.parse(
-            mc().registry,
-            TagParser.parseTag(if (obj[0] == '{') obj else Base64.decode(obj))
-        ).getOrNull()
+        val tag = TagParser.parseCompoundFully(if (obj[0] == '{') obj else Base64.decode(obj))
+        return ItemStack.CODEC.parse(
+            mc().registry.createSerializationContext(NbtOps.INSTANCE),
+            tag
+        ).result().getOrNull()
     }
 }

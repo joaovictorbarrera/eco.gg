@@ -44,13 +44,9 @@ val acf_fabric_version: String by project
 val acf_version: String by project
 val devauth_version: String by project
 
-//Buster
-val buster_version: String by project
-val ktor_version: String by project
-
 plugins {
-    id("fabric-loom") version "1.7.4"
-    kotlin("jvm") version "2.0.0"
+    id("fabric-loom") version "1.17.21"
+    kotlin("jvm") version "2.2.21"
 
     id("maven-publish")
 }
@@ -181,27 +177,6 @@ dependencies {
         name = "ACF-${acf_version}"
     )
 
-    //Buster
-    implementation("io.ktor:ktor-client-core:$ktor_version")
-    implementation("io.ktor:ktor-client-cio:$ktor_version")
-    implementation("io.ktor:ktor-client-websockets:$ktor_version")
-
-    include("io.ktor:ktor-client-cio-jvm:$ktor_version")
-    include("io.ktor:ktor-client-core-jvm:$ktor_version")
-    include("io.ktor:ktor-websockets-jvm:$ktor_version")
-    include("io.ktor:ktor-client-websockets-jvm:$ktor_version")
-    include("io.ktor:ktor-websocket-serialization-jvm:$ktor_version")
-    include("io.ktor:ktor-events-jvm:$ktor_version")
-    include("io.ktor:ktor-http-cio-jvm:$ktor_version")
-    include("io.ktor:ktor-http-jvm:$ktor_version")
-    include("io.ktor:ktor-io-jvm:$ktor_version")
-    include("io.ktor:ktor-network-jvm:$ktor_version")
-    include("io.ktor:ktor-network-tls-jvm:$ktor_version")
-    include("io.ktor:ktor-serialization-jvm:$ktor_version")
-    include("io.ktor:ktor-utils-jvm:$ktor_version")
-
-    shadow("com.github.Essentuan:buster:v$buster_version")
-
     //DevAuth
     modRuntimeOnly("me.djtheredstoner:DevAuth-fabric:${devauth_version}")
 }
@@ -251,6 +226,7 @@ tasks {
 
     compileKotlin {
         compilerOptions {
+            languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
             freeCompilerArgs.add("-Xcontext-receivers")
         }
     }

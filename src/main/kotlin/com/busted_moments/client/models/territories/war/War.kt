@@ -1,8 +1,8 @@
 package com.busted_moments.client.models.territories.war
 
-import com.busted_moments.buster.api.GuildType
-import com.busted_moments.buster.api.Territory
-import com.busted_moments.client.buster.GuildList
+import com.busted_moments.client.models.territories.GuildList
+import com.busted_moments.client.models.territories.GuildType
+import com.busted_moments.client.models.territories.Territory
 import com.busted_moments.client.framework.events.post
 import com.busted_moments.client.models.territories.war.events.WarEvent
 import net.essentuan.esl.json.Json
@@ -37,7 +37,7 @@ class War(
         at: Date = Date()
     ) {
         if (!hasStarted) {
-            startedAt = Date()
+            startedAt = at
 
             val update = Tower.Update(
                 at,

@@ -3,8 +3,7 @@ package com.busted_moments.mixin.invoker;
 import com.wynntils.core.consumers.features.Feature;
 import com.wynntils.core.consumers.overlays.Overlay;
 import com.wynntils.core.consumers.overlays.OverlayManager;
-import com.wynntils.core.consumers.overlays.RenderState;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.utils.type.RenderElementType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
@@ -14,8 +13,7 @@ public interface OverlayManagerInvoker {
    void invokeRegisterOverlay(
            Overlay overlay,
            Feature parent,
-           RenderEvent.ElementType elementType,
-           RenderState renderAt,
+           RenderElementType elementType,
            boolean enabledByDefault
    );
 }

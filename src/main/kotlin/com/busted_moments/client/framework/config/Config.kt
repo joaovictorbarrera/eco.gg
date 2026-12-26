@@ -230,9 +230,7 @@ object Config {
                 if (parent != null)
                     parentScreen = parent
 
-                val categories = mutableMapOf(
-                    "General" to CategoryBuilder("General")
-                )
+                val categories = mutableMapOf<String, CategoryBuilder>()
 
                 storages.asSequence()
                     .flatMap {

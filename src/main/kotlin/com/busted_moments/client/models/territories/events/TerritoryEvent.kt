@@ -1,7 +1,7 @@
-package com.busted_moments.client.buster.events
+package com.busted_moments.client.models.territories.events
 
-import com.busted_moments.buster.api.GuildType
-import com.busted_moments.buster.api.Territory
+import com.busted_moments.client.models.territories.GuildType
+import com.busted_moments.client.models.territories.Territory
 import net.neoforged.bus.api.Event
 
 abstract class TerritoryEvent(val territory: Territory) : Event() {

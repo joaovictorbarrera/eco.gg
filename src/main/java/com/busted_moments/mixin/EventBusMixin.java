@@ -26,7 +26,7 @@ public abstract class EventBusMixin {
    private ConcurrentHashMap<Object, List<EventListener>> listeners;
 
    @Shadow
-   protected abstract void registerListener(Object target, Method method, Method real);
+   protected abstract void registerListener(Object target, Method method, Method listenerMethod);
 
    @Shadow
    public abstract void register(Object target);

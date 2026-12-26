@@ -13,7 +13,9 @@ abstract class WarEvent(val war: War) : Event() {
             DEATH,
             HUB,
             CAPTURED,
-            KILLED
+            KILLED,
+            WYNNTILS_END,
+            SCOREBOARD_DISAPPEARED
         }
     }
 }

@@ -9,10 +9,11 @@ import com.busted_moments.client.framework.text.Text
 import com.busted_moments.client.framework.text.Text.send
 import com.busted_moments.client.framework.util.Numbers.escapeCommas
 import com.busted_moments.client.framework.util.Numbers.toCommaString
-import com.busted_moments.client.models.territories.war.events.WarEvent
+import com.busted_moments.client.models.territories.war.Tower
 import com.wynntils.features.overlays.TowerStatsFeature
-import net.essentuan.esl.time.duration.Duration
-import net.essentuan.esl.time.extensions.timeSince
+import com.wynntils.models.war.event.GuildWarEvent
+import com.wynntils.models.war.type.WarTowerState
+import net.essentuan.esl.time.duration.seconds
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.HoverEvent
 
@@ -20,13 +21,15 @@ import net.minecraft.network.chat.HoverEvent
 @Replaces(TowerStatsFeature::class)
 object PrintWarStatsFeature : Feature() {
     @Subscribe
-    private fun WarEvent.End.on() {
+    private fun GuildWarEvent.Ended.on() {
+        val info = warBattleInfo
+        val initial = info.initialState.toStats()
+        val final = info.currentState.toStats()
+        val timeInWar = info.totalLengthSeconds.seconds.toWarString()
+        val dps = info.getDps(Long.MAX_VALUE).toCommaString().escapeCommas()
+        val didDamage = initial != final
+
         Text {
-            val timeInWar = war.startedAt.timeSince().toWarString()
-            val dps = war.dps(Duration.FOREVER).toCommaString().escapeCommas()
-
-            val didDamage = war.tower.initial != war.tower.stats
-
             +"Time in War: ".lightPurple
                 .onClick(ClickEvent.Action.COPY_TO_CLIPBOARD, timeInWar)
                 .onHover(HoverEvent.Action.SHOW_TEXT, Text.component("Click to copy war duration"))
@@ -44,19 +47,17 @@ object PrintWarStatsFeature : Feature() {
             +"${if (didDamage) "Initial " else ""}Tower Stats: ".reset.lightPurple
                 .onClick(
                     ClickEvent.Action.COPY_TO_CLIPBOARD,
-                    Text { war.tower.initial.appendTo(this) }.stringWithoutFormatting
+                    Text { initial.appendTo(this) }.stringWithoutFormatting
                 )
                 .onHover(
                     HoverEvent.Action.SHOW_TEXT,
                     Text.component("Click to copy ${if (didDamage) "initial " else ""}tower stats")
                 )
 
-            war.tower.initial.appendTo(this)
+            initial.appendTo(this)
 
             if (didDamage) {
                 newLine()
-
-                val final = war.tower.stats
 
                 +"Final Tower Stats: ".reset.lightPurple
                     .onClick(
@@ -72,4 +73,13 @@ object PrintWarStatsFeature : Feature() {
             }
         }.send()
     }
+
+    private fun WarTowerState.toStats(): Tower.Stats =
+        Tower.Stats(
+            health,
+            defense.toFloat(),
+            damage.low(),
+            damage.high(),
+            attackSpeed.toFloat()
+        )
 }

@@ -21,8 +21,8 @@ import com.wynntils.core.consumers.overlays.Overlay
 import com.wynntils.core.consumers.overlays.OverlayPosition
 import com.wynntils.core.consumers.overlays.OverlayPosition.AnchorSection
 import com.wynntils.core.consumers.overlays.OverlaySize
-import com.wynntils.core.consumers.overlays.RenderState
 import com.wynntils.mc.event.ConnectionEvent.ConnectedEvent
+import com.wynntils.utils.type.RenderElementType
 import com.wynntils.utils.render.type.HorizontalAlignment
 import com.wynntils.utils.render.type.VerticalAlignment
 import net.essentuan.esl.other.Base64
@@ -31,6 +31,7 @@ import net.essentuan.esl.reflections.extensions.get
 import net.essentuan.esl.reflections.extensions.simpleString
 import net.essentuan.esl.reflections.extensions.tags
 import net.essentuan.esl.tuples.numbers.FloatPair
+import com.wynntils.utils.mc.McUtils.mc
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.renderer.MultiBufferSource
@@ -148,12 +149,14 @@ abstract class AbstractOverlay private constructor(
         preview: Boolean
     ) {
         this.guiGraphics = graphics
-        this.pose = graphics.pose()
+        this.pose = PoseStack()
         this.buffer = buffers
         this.deltaTracker = deltaTracker
         this.window = window
         this.preview = preview
 
+        graphics.pose().pushMatrix()
+        graphics.pose().translate(renderX, renderY)
         pose.pushPose()
         pose.translate(renderX, renderY, 0f)
 
@@ -163,18 +166,19 @@ abstract class AbstractOverlay private constructor(
                 (child as Renderer<Context>).render(context)
 
         pose.popPose()
+        graphics.pose().popMatrix()
 
         first = elements.isEmpty()
 
         buffers.endBatch()
     }
 
-    override fun render(p0: GuiGraphics, p1: MultiBufferSource, p2: DeltaTracker, p3: Window) {
-        render(p0, p1 as MultiBufferSource.BufferSource, p2, p3, false)
+    override fun render(p0: GuiGraphics, p1: DeltaTracker, p2: Window) {
+        render(p0, mc().renderBuffers().bufferSource(), p1, p2, false)
     }
 
-    override fun renderPreview(p0: GuiGraphics, p1: MultiBufferSource, p2: DeltaTracker, p3: Window) =
-        render(p0, p1 as MultiBufferSource.BufferSource, p2, p3, true)
+    override fun renderPreview(p0: GuiGraphics, p1: DeltaTracker, p2: Window) =
+        render(p0, mc().renderBuffers().bufferSource(), p1, p2, true)
 
     override fun onConfigUpdate(p0: com.wynntils.core.persisted.config.Config<*>?) = Unit
 
@@ -252,7 +256,7 @@ annotation class Align(val horizontal: HorizontalAlignment, val vert: VerticalAl
 
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.RUNTIME)
-annotation class RenderAt(val value: RenderState)
+annotation class RenderAt(val value: RenderElementType)
 
 infix fun Percentage.of(overlay: Overlay): FloatPair = FloatPair(
     overlay.width * factor,

@@ -1,7 +1,7 @@
 package com.busted_moments.client.models.territories
 
-import com.busted_moments.buster.api.Territory
-import com.busted_moments.client.buster.TerritoryList
+import com.busted_moments.client.models.territories.Territory
+import com.busted_moments.client.models.territories.TerritoryList
 import com.busted_moments.client.framework.events.Subscribe
 import com.busted_moments.client.models.territories.TerritoryModel.clean
 import com.wynntils.mc.event.TickEvent

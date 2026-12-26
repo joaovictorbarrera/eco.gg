@@ -2,12 +2,10 @@
 
 package com.busted_moments.client.framework.render.elements
 
-import com.busted_moments.client.framework.wynntils.wynntils
 import com.busted_moments.client.framework.render.Renderer
 import com.busted_moments.client.framework.render.helpers.Context
 import com.busted_moments.client.framework.render.helpers.Padding
 import com.busted_moments.client.framework.render.text
-import com.wynntils.utils.render.buffered.BufferedRenderUtils
 import com.wynntils.utils.render.type.HorizontalAlignment
 import com.wynntils.utils.render.type.VerticalAlignment
 import net.essentuan.esl.color.Color
@@ -74,15 +72,12 @@ abstract class TextBoxElement<CTX : Context> : TextElement<CTX>() {
             }
         }
 
-        BufferedRenderUtils.drawRect(
-            ctx.pose,
-            ctx.buffer,
-            background.wynntils,
-            boxX,
-            boxY,
-            0f,
-            boxWidth,
-            boxHeight
+        ctx.graphics.fill(
+            boxX.toInt(),
+            boxY.toInt(),
+            (boxX + boxWidth).toInt(),
+            (boxY + boxHeight).toInt(),
+            background.asInt()
         )
 
         ctx.text(

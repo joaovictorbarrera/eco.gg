@@ -1,6 +1,6 @@
 package com.busted_moments.client.screens.territories.search.criteria
 
-import com.busted_moments.buster.api.Territory
+import com.busted_moments.client.models.territories.Territory
 import com.busted_moments.client.commands.args.war.WarFilter
 import com.busted_moments.client.models.territories.eco.TerritoryData
 import com.busted_moments.client.screens.territories.search.Criteria

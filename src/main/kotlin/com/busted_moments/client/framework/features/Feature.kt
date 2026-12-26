@@ -14,13 +14,12 @@ import com.busted_moments.mixin.invoker.FeatureManagerInvoker
 import com.busted_moments.mixin.invoker.OverlayManagerInvoker
 import com.wynntils.core.components.Managers
 import com.wynntils.core.consumers.features.Feature
-import com.wynntils.core.consumers.overlays.RenderState
 import com.wynntils.core.persisted.config.Category
 import com.wynntils.core.persisted.config.ConfigCategory
 import com.wynntils.core.consumers.features.ProfileDefault
-import com.wynntils.core.persisted.config.ConfigProfile
 import com.wynntils.mc.event.ConnectionEvent.ConnectedEvent
 import com.wynntils.mc.event.RenderEvent
+import com.wynntils.utils.type.RenderElementType
 import net.essentuan.esl.Rating
 import net.essentuan.esl.encoding.StringBasedEncoder
 import net.essentuan.esl.model.Model
@@ -85,8 +84,7 @@ abstract class Feature : Storage {
                 (Managers.Overlay as OverlayManagerInvoker).invokeRegisterOverlay(
                     cls.instance!!.also { it.claim(this@Feature) },
                     delegate,
-                    RenderEvent.ElementType.GUI,
-                    cls[RenderAt::class]?.value ?: RenderState.POST,
+                    cls[RenderAt::class]?.value ?: RenderElementType.GUI_POST,
                     this::class.tags[Default::class]?.value != State.DISABLED
                 )
             }
@@ -160,11 +158,7 @@ abstract class Feature : Storage {
     }
 
     @ConfigCategory(Category.OVERLAYS)
-    private inner class Delegate : WynntilsFeature(
-        ProfileDefault.Builder().apply {
-                disableFor(ConfigProfile.BLANK_SLATE)
-        }.build()
-    ) {
+    private inner class Delegate : WynntilsFeature(ProfileDefault.DISABLED) {
         val description: String = this::class.tags[Description::class]?.value ?: "No Description"
 
         override fun onDisable() {

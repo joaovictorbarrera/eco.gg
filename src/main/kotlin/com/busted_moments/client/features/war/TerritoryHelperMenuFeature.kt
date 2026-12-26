@@ -43,10 +43,6 @@ object TerritoryHelperMenuFeature : Feature() {
     @Value("Show usage percents")
     var showUsagePercents: Boolean = false
 
-    @Value("Ignore resources from FFA")
-    var ignoreFFA: Boolean = true
-        private set
-
     @Floating
     @Array("Blacklist")
     @Tooltip(["Resources from territories on the blacklist will be ignored."])

@@ -44,8 +44,7 @@ abstract class TextureElement<CTX : Context> : Element<CTX>(), Sizable {
 
     override fun draw(ctx: CTX): Boolean {
         texture.render(
-            ctx.pose,
-            ctx.buffer,
+            ctx.graphics,
             x,
             y,
             width = width,

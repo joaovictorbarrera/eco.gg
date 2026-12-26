@@ -1,82 +1,42 @@
 package com.busted_moments.client.framework.render
 
-import com.busted_moments.client.framework.wynntils.wynntils
 import com.busted_moments.client.framework.wynntils.esl
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.BufferUploader
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.PoseStack
-import com.mojang.blaze3d.vertex.Tesselator
-import com.mojang.blaze3d.vertex.VertexConsumer
-import com.mojang.blaze3d.vertex.VertexFormat
-import com.wynntils.utils.colors.CustomColor
-import com.wynntils.utils.render.buffered.CustomRenderType
 import net.essentuan.esl.color.Color
-import net.minecraft.client.renderer.CoreShaders
-import net.minecraft.client.renderer.GameRenderer
-import net.minecraft.client.renderer.MultiBufferSource
-import net.minecraft.resources.ResourceLocation
+import com.wynntils.utils.colors.CustomColor
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.resources.Identifier
 
 typealias Textures = com.wynntils.utils.render.Texture
 
 interface Texture : Sizable {
-    val resource: ResourceLocation
+    val resource: Identifier
 
     fun render(
-        poseStack: PoseStack,
-        bufferSource: MultiBufferSource.BufferSource,
+        graphics: GuiGraphics,
         x: Float,
         y: Float,
-        z: Float = 0f,
         width: Float = this.width,
         height: Float = this.height,
         ux: Int = 0,
         uy: Int = 0,
         color: Color = CustomColor.NONE.esl
     ) {
-        render(
-            poseStack,
-            bufferSource.getBuffer(CustomRenderType.getPositionColorTextureQuad(resource)),
-            x,
-            y,
-            z,
-            width,
-            height,
-            ux,
-            uy,
-            color.wynntils
+        graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
+            resource,
+            x.toInt(),
+            y.toInt(),
+            ux.toFloat(),
+            uy.toFloat(),
+            width.toInt(),
+            height.toInt(),
+            this.width.toInt(),
+            this.height.toInt(),
+            this.width.toInt(),
+            this.height.toInt(),
+            color.asInt()
         )
-    }
-
-    fun render(
-        poseStack: PoseStack,
-        x: Float,
-        y: Float,
-        z: Float = 0f,
-        width: Float = this.width,
-        height: Float = this.height,
-        ux: Int = 0,
-        uy: Int = 0,
-        color: Color = CustomColor.NONE.esl
-    ) {
-        RenderSystem.setShader(CoreShaders.POSITION_TEX)
-        RenderSystem.setShaderTexture(0, resource)
-        val builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX)
-
-        render(
-            poseStack,
-            builder,
-            x,
-            y,
-            z,
-            width,
-            height,
-            ux,
-            uy,
-            color.wynntils
-        )
-
-        BufferUploader.drawWithShader(builder.build()!!)
     }
 
     companion object {
@@ -93,7 +53,7 @@ interface Texture : Sizable {
             key: String = "fuy",
             folder: String = "textures"
         ) = Texture(
-            ResourceLocation.fromNamespaceAndPath(
+            Identifier.fromNamespaceAndPath(
                 key,
                 if (folder.isNotEmpty())
                     "$folder/$name"
@@ -105,49 +65,16 @@ interface Texture : Sizable {
         )
 
         operator fun invoke(
-            location: ResourceLocation,
+            location: Identifier,
             width: Int,
             height: Int
         ): Texture = Impl(location, width.toFloat(), height.toFloat())
 
-        private fun Texture.render(
-            poseStack: PoseStack,
-            builder: VertexConsumer,
-            x: Float,
-            y: Float,
-            z: Float = 0f,
-            width: Float = this.width,
-            height: Float = this.height,
-            ux: Int = 0,
-            uy: Int = 0,
-            color: CustomColor
-        ) {
-            val uxScale = 1f / this.width
-            val uyScale = 1f / this.height
-            val matrix = poseStack.last().pose()
-
-            if (color !== CustomColor.NONE) {
-                RenderSystem.enableBlend()
-                RenderSystem.defaultBlendFunc()
-
-                builder.addVertex(matrix, x, y + height, z).setUv(ux * uxScale, (uy + this.height) * uyScale).setColor(color.r, color.g, color.b, color.a)
-                builder.addVertex(matrix, x + width, y + height, z).setUv((ux + this.width) * uxScale, (uy + this.height) * uyScale).setColor(color.r, color.g, color.b, color.a)
-                builder.addVertex(matrix, x + width, y, z).setUv((ux + this.width) * uxScale, uy * uyScale).setColor(color.r, color.g, color.b, color.a)
-                builder.addVertex(matrix, x, y, z).setUv(ux * uxScale, uy * uyScale).setColor(color.r, color.g, color.b, color.a)
-
-                RenderSystem.disableBlend()
-            } else {
-                builder.addVertex(matrix, x, y + height, z).setUv(ux * uxScale, (uy + this.height) * uyScale).setColor(1f, 1f, 1f, 1f)
-                builder.addVertex(matrix, x + width, y + height, z).setUv((ux + this.width) * uxScale, (uy + this.height) * uyScale).setColor(1f, 1f, 1f, 1f)
-                builder.addVertex(matrix, x + width, y, z).setUv((ux + this.width) * uxScale, uy * uyScale).setColor(1f, 1f, 1f, 1f)
-                builder.addVertex(matrix, x, y, z).setUv(ux * uxScale, uy * uyScale).setColor(1f, 1f, 1f, 1f)
-            }
-        }
     }
 }
 
 private data class Impl(
-    override val resource: ResourceLocation,
+    override val resource: Identifier,
     override val width: Float,
     override val height: Float
 ) : Texture

@@ -24,10 +24,12 @@ import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.components.ChatComponent
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.FontDescription
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
+import java.net.URI
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 import kotlin.math.max
@@ -413,70 +415,70 @@ object Text {
         fun String.onClick(action: ClickEvent.Action, value: String) =
             TextPart(this).onClick(action, value)
 
-        fun <T : Any> String.onHover(action: HoverEvent.Action<T>, value: T): TextPart =
+        fun String.onHover(action: HoverEvent.Action, value: Any): TextPart =
             TextPart(this).onHover(action, value)
 
-        fun String.font(font: ResourceLocation): TextPart =
+        fun String.font(font: Identifier): TextPart =
             TextPart(this).font(font)
 
         fun String.font(font: FontProvider): TextPart =
             TextPart(this).font(font)
 
         val FontGlyph.black: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.BLACK).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.BLACK).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.darkBlue: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.DARK_BLUE).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.DARK_BLUE).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.darkGreen: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.DARK_GREEN).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.DARK_GREEN).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.darkAqua: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.DARK_AQUA).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.DARK_AQUA).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.darkRed: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.DARK_RED).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.DARK_RED).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.darkPurple: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.DARK_PURPLE).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.DARK_PURPLE).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.gold: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.GOLD).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.GOLD).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.gray: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.GRAY).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.GRAY).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.darkGray: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.DARK_GRAY).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.DARK_GRAY).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.blue: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.BLUE).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.BLUE).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.green: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.GREEN).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.GREEN).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.aqua: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.AQUA).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.AQUA).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.red: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.RED).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.RED).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.lightPurple: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.LIGHT_PURPLE).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.LIGHT_PURPLE).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.yellow: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.YELLOW).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.YELLOW).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.white: TextPart
-            get() = TextPart(char.toString(), ChatFormatting.WHITE).also { it.font = font.location }
+            get() = TextPart(char.toString(), ChatFormatting.WHITE).also { it.font = FontDescription.Resource(font.location) }
 
         fun FontGlyph.color(color: Color): TextPart =
-            TextPart(char.toString(), color.asInt()).also { it.font = font.location }
+            TextPart(char.toString(), color.asInt()).also { it.font = FontDescription.Resource(font.location) }
 
         val FontGlyph.obfuscate: TextPart
-            get() = TextPart(char.toString(), OBFUSCATED_BIT).also { it.font = font.location }
+            get() = TextPart(char.toString(), OBFUSCATED_BIT).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.bold: TextPart
-            get() = TextPart(char.toString(), BOLD_BIT).also { it.font = font.location }
+            get() = TextPart(char.toString(), BOLD_BIT).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.strikethrough: TextPart
-            get() = TextPart(char.toString(), STRIKETHROUGH_BIT).also { it.font = font.location }
+            get() = TextPart(char.toString(), STRIKETHROUGH_BIT).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.underline: TextPart
-            get() = TextPart(char.toString(), UNDERLINE_BIT).also { it.font = font.location }
+            get() = TextPart(char.toString(), UNDERLINE_BIT).also { it.font = FontDescription.Resource(font.location) }
         val FontGlyph.italicize: TextPart
-            get() = TextPart(char.toString(), ITALIC_BIT).also { it.font = font.location }
+            get() = TextPart(char.toString(), ITALIC_BIT).also { it.font = FontDescription.Resource(font.location) }
 
         val FontGlyph.reset: TextPart
-            get() = white.apply { isInherited = false; font = this@reset.font.location }
+            get() = white.apply { isInherited = false; font = FontDescription.Resource(this@reset.font.location) }
 
         fun FontGlyph.onClick(action: ClickEvent.Action, value: String) =
-            TextPart(char.toString()).onClick(action, value).also { it.font = font.location }
+            TextPart(char.toString()).onClick(action, value).also { it.font = FontDescription.Resource(font.location) }
 
-        fun <T : Any> FontGlyph.onHover(action: HoverEvent.Action<T>, value: T): TextPart =
-            TextPart(char.toString()).onHover(action, value).also { it.font = font.location }
+        fun FontGlyph.onHover(action: HoverEvent.Action, value: Any): TextPart =
+            TextPart(char.toString()).onHover(action, value).also { it.font = FontDescription.Resource(font.location) }
 
         val TextPart.black: TextPart
             get() = apply { this.color = ChatFormatting.BLACK.color!! }
@@ -531,16 +533,40 @@ object Text {
             }
 
         fun TextPart.onClick(action: ClickEvent.Action, value: String) =
-            also { clickEvent = ClickEvent(action, value) }
+            also {
+                clickEvent = when (action) {
+                    ClickEvent.Action.OPEN_URL -> ClickEvent.OpenUrl(URI.create(value))
+                    ClickEvent.Action.OPEN_FILE -> ClickEvent.OpenFile(value)
+                    ClickEvent.Action.RUN_COMMAND -> ClickEvent.RunCommand(value)
+                    ClickEvent.Action.SUGGEST_COMMAND -> ClickEvent.SuggestCommand(value)
+                    ClickEvent.Action.CHANGE_PAGE -> ClickEvent.ChangePage(value.toInt())
+                    ClickEvent.Action.COPY_TO_CLIPBOARD -> ClickEvent.CopyToClipboard(value)
+                    else -> throw IllegalArgumentException("Unsupported click action: $action")
+                }
+            }
 
-        fun <T : Any> TextPart.onHover(action: HoverEvent.Action<T>, value: T): TextPart =
-            also { hoverEvent = HoverEvent(action, value) }
+        fun TextPart.onHover(action: HoverEvent.Action, value: Any): TextPart =
+            also {
+                hoverEvent = when (action) {
+                    HoverEvent.Action.SHOW_TEXT -> HoverEvent.ShowText(
+                        value as? Component ?: throw IllegalArgumentException("SHOW_TEXT requires a Component")
+                    )
+                    HoverEvent.Action.SHOW_ITEM -> HoverEvent.ShowItem(
+                        value as? net.minecraft.world.item.ItemStack
+                            ?: throw IllegalArgumentException("SHOW_ITEM requires an ItemStack")
+                    )
+                    HoverEvent.Action.SHOW_ENTITY -> HoverEvent.ShowEntity(
+                        value as? HoverEvent.EntityTooltipInfo
+                            ?: throw IllegalArgumentException("SHOW_ENTITY requires EntityTooltipInfo")
+                    )
+                }
+            }
 
-        fun TextPart.font(font: ResourceLocation): TextPart =
-            also { it.font = font }
+        fun TextPart.font(font: Identifier): TextPart =
+            also { it.font = FontDescription.Resource(font) }
 
         fun TextPart.font(font: FontProvider): TextPart =
-            also { it.font = font.location }
+            also { it.font = FontDescription.Resource(font.location) }
     }
 }
 

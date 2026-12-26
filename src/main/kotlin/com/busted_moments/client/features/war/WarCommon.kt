@@ -4,8 +4,12 @@ import com.busted_moments.client.framework.config.Storage
 import com.busted_moments.client.framework.config.annotations.Category
 import com.busted_moments.client.framework.config.annotations.Floating
 import com.busted_moments.client.framework.config.annotations.Tooltip
-import com.busted_moments.client.framework.config.entries.array.Array
 import com.busted_moments.client.framework.config.entries.value.Value
+import com.busted_moments.client.framework.events.Subscribe
+import com.wynntils.core.components.Managers
+import com.wynntils.features.embellishments.WarHornFeature as WynntilsWarHornFeature
+import com.wynntils.features.overlays.TerritoryAttackTimerOverlayFeature as WynntilsAttackTimerOverlayFeature
+import com.wynntils.mc.event.ConnectionEvent.ConnectedEvent
 import net.essentuan.esl.time.TimeUnit
 import net.essentuan.esl.time.duration.Duration
 import net.essentuan.esl.time.duration.FormatFlag
@@ -26,5 +30,18 @@ object WarCommon : Storage {
             "$seconds second${if (seconds == 1) "" else "s"}"
         }
         else -> print(FormatFlag.COMPACT, TimeUnit.SECONDS)
+    }
+
+    @Subscribe
+    private fun ConnectedEvent.disableRemovedWarFeatures() {
+        Managers.Feature.getFeatureInstance(WynntilsWarHornFeature::class.java).run {
+            setUserEnabled(false)
+            userEnabled.setValue(false)
+        }
+
+        Managers.Feature.getFeatureInstance(WynntilsAttackTimerOverlayFeature::class.java).run {
+            setUserEnabled(false)
+            userEnabled.setValue(false)
+        }
     }
 }

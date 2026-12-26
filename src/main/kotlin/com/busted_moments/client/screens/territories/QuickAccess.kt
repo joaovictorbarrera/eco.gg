@@ -1,6 +1,6 @@
 package com.busted_moments.client.screens.territories
 
-import com.busted_moments.buster.api.Territory
+import com.busted_moments.client.models.territories.Territory
 import com.busted_moments.client.framework.keybind.Inputs
 import com.busted_moments.client.framework.keybind.Key
 import com.busted_moments.client.framework.text.Text

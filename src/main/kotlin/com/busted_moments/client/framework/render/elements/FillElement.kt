@@ -2,12 +2,10 @@
 
 package com.busted_moments.client.framework.render.elements
 
-import com.busted_moments.client.framework.wynntils.wynntils
 import com.busted_moments.client.framework.wynntils.esl
 import com.busted_moments.client.framework.render.Renderer
 import com.busted_moments.client.framework.render.helpers.Context
 import com.wynntils.utils.colors.CommonColors
-import com.wynntils.utils.render.buffered.BufferedRenderUtils
 import net.essentuan.esl.color.Color
 import kotlin.experimental.ExperimentalTypeInference
 
@@ -18,15 +16,12 @@ abstract class FillElement<CTX : Context> : RectElement<CTX>() {
     var z: Float = 0f
 
     override fun draw(ctx: CTX): Boolean {
-        BufferedRenderUtils.drawRect(
-            ctx.pose,
-            ctx.buffer,
-            color.wynntils,
-            x,
-            y,
-            z,
-            width,
-            height
+        ctx.graphics.fill(
+            x.toInt(),
+            y.toInt(),
+            (x + width).toInt(),
+            (y + height).toInt(),
+            color.asInt()
         )
 
         return true

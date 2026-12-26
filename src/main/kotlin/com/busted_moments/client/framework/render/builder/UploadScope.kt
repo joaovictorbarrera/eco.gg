@@ -1,31 +1,23 @@
 package com.busted_moments.client.framework.render.builder
 
-import com.busted_moments.client.framework.render.Texture
 import com.busted_moments.client.framework.render.Vec3f
 import com.busted_moments.client.framework.render.helpers.Context
 import com.busted_moments.client.framework.wynntils.esl
-import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.ByteBufferBuilder
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import com.wynntils.utils.colors.CommonColors
-import com.wynntils.utils.render.buffered.CustomRenderType
 import net.essentuan.esl.color.Color
 import net.essentuan.esl.tuples.numbers.FloatPair
-import net.minecraft.client.renderer.CompiledShaderProgram
 import net.minecraft.client.renderer.MultiBufferSource
-import net.minecraft.client.renderer.RenderType
-import net.minecraft.client.renderer.ShaderProgram
+import net.minecraft.client.renderer.rendertype.RenderType
+import net.minecraft.client.renderer.rendertype.RenderTypes
 import java.io.Closeable
 
 interface UploadScope : Closeable {
     val pose: PoseStack
 
     fun with(type: RenderType): VertexBuilder
-
-    operator fun RenderMode.unaryPlus()
-
-    operator fun RenderMode.unaryMinus()
 
     fun endBatch()
 
@@ -79,11 +71,7 @@ inline fun with(type: RenderType, block: context(VertexBuilder) () -> Unit) {
 
 context(UploadScope)
 inline fun quad(crossinline block: context(VertexBuilder) () -> Unit) =
-    with(CustomRenderType.POSITION_COLOR_QUAD, block)
-
-context(UploadScope)
-inline fun textured(texture: Texture, crossinline block: context(VertexBuilder) () -> Unit) =
-    with(CustomRenderType.getPositionColorTextureQuad(texture.resource), block)
+    with(RenderTypes.debugQuads(), block)
 
 context(UploadScope)
 inline fun batch(block: context(UploadScope) () -> Unit) {
@@ -100,8 +88,6 @@ private object UploadScopeImpl : UploadScope {
 
     override val pose: PoseStack
         get() = stack!!
-
-    var renderModes = arrayOfNulls<RenderMode>(RenderMode.TOTAL)
 
     fun begin(buffer: MultiBufferSource.BufferSource, stack: PoseStack) {
         require(this.buffer == null) {
@@ -121,41 +107,11 @@ private object UploadScopeImpl : UploadScope {
         return VertexBuilderImpl
     }
 
-    override fun RenderMode.unaryPlus() {
-        require(renderModes[id] == null) {
-            "$this is already enabled!"
-        }
-
-        renderModes[id] = this.also {
-            endBatch()
-            enable()
-        }
-    }
-
-    override fun RenderMode.unaryMinus() {
-        require(renderModes[id] != null) {
-            "$this is not enabled!"
-        }
-
-        endBatch()
-        renderModes[id]!!.disable()
-        renderModes[id] = null
-    }
-
-
     override fun endBatch() {
         buffer?.endBatch()
     }
 
     override fun close() {
-        if (renderModes.any { it != null })
-            endBatch()
-
-        for (i in renderModes.indices) {
-            renderModes[i]?.disable()
-            renderModes[i] = null
-        }
-
         buffer = null
         stack = null
     }
@@ -165,9 +121,6 @@ private object UploadScopeImpl : UploadScope {
         override var uv: FloatPair = Defaults.uv
         override var normal: Vec3f = Defaults.normal
 
-        override val shader: Shader
-            get() = Shaders
-
         var consumer: VertexConsumer? = null
         var stack: PoseStack? = null
 
@@ -175,7 +128,6 @@ private object UploadScopeImpl : UploadScope {
             this.consumer = builder
             this.stack = stack
 
-            Shaders.begin()
         }
 
         override fun begin(pos: Vec3f): Vertex {
@@ -198,7 +150,6 @@ private object UploadScopeImpl : UploadScope {
             uv = Defaults.uv
             normal = Defaults.normal
 
-            Shaders.end()
         }
     }
 
@@ -227,34 +178,6 @@ private object UploadScopeImpl : UploadScope {
             color = Defaults.color
             uv = Defaults.uv
             normal = Defaults.normal
-        }
-    }
-
-    object Shaders : Shader {
-        var startInstance: CompiledShaderProgram? = null
-        var startColor: FloatArray = RenderSystem.getShaderColor()
-
-        override var color: Color = Defaults.color
-
-        fun begin() {
-            startInstance = RenderSystem.getShader()
-
-            color = startColor.let {
-                Color(it[0], it[1], it[2], it[3])
-            }
-        }
-
-        override fun invoke(shader: ShaderProgram?) {
-            RenderSystem.setShader(shader)
-        }
-
-
-        fun end() {
-            RenderSystem.setShader(startInstance)
-            startInstance = null
-
-            RenderSystem.setShaderColor(startColor[0], startColor[1], startColor[2], startColor[3])
-            color = Defaults.color
         }
     }
 

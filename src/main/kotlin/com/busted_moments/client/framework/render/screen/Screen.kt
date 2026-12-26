@@ -39,11 +39,14 @@ abstract class Screen : McScreen(Title.find(Constructors.trace())), Renderer<Scr
 
         this.deltaTracker = mc().deltaTracker
         this.window = mc().window
+        this.pose = PoseStack()
 
         if (render(context))
             @Suppress("UNCHECKED_CAST")
             for (child in this)
                 (child as Renderer<Context>).render(context)
+
+        context.buffer.endBatch()
 
         first = elements.isEmpty()
 
@@ -80,6 +83,9 @@ abstract class Screen : McScreen(Title.find(Constructors.trace())), Renderer<Scr
     private var mouse: FloatPair = FloatPair.ZERO
     private lateinit var window: Window
     private lateinit var deltaTracker: DeltaTracker
+    private lateinit var pose: PoseStack
+    private val buffer: MultiBufferSource.BufferSource
+        get() = mc().renderBuffers().bufferSource()
 
     private val context = Context()
 
@@ -100,9 +106,9 @@ abstract class Screen : McScreen(Title.find(Constructors.trace())), Renderer<Scr
             get() = this@Screen.mouse.second
 
         override val pose: PoseStack
-            get() = this@Screen.graphics.pose()
+            get() = this@Screen.pose
         override val buffer: MultiBufferSource.BufferSource
-            get() = this@Screen.graphics.bufferSource
+            get() = this@Screen.buffer
         override val deltaTracker: DeltaTracker
             get() = this@Screen.deltaTracker
         override val window: Window

@@ -35,7 +35,12 @@ abstract class ItemElement : Element<Screen.Context>(), Sizable {
         ctx.pose.popPose()
 
         if (tooltip && contains(ctx))
-            ctx.graphics.renderTooltip(FontRenderer.getInstance().font, stack, ctx.mouseX.toInt(), ctx.mouseY.toInt())
+            ctx.graphics.setTooltipForNextFrame(
+                FontRenderer.getInstance().font,
+                stack,
+                ctx.mouseX.toInt(),
+                ctx.mouseY.toInt()
+            )
 
         return true
     }

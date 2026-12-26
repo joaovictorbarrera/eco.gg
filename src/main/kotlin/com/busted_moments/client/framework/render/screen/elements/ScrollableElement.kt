@@ -8,6 +8,7 @@ import me.shedaniel.clothconfig2.impl.EasingMethod
 import net.essentuan.esl.tuples.numbers.FloatPair
 import net.minecraft.Optionull.first
 import net.minecraft.client.gui.components.events.GuiEventListener
+import net.minecraft.client.input.MouseButtonEvent
 import kotlin.experimental.ExperimentalTypeInference
 
 abstract class ScrollableElement : Element<Screen.Context>(), MutableSizable, GuiEventListener {
@@ -65,7 +66,11 @@ abstract class ScrollableElement : Element<Screen.Context>(), MutableSizable, Gu
     private var dragging: Pair<Float, Double>? = null
     private var animation: Animation? = null
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseClicked(event: MouseButtonEvent, isDoubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
+
         if (button == 0 && dragging == null && mouseX >= sliderOriginX && mouseX <= sliderOriginX + texture.width) {
             if (mouseY > sliderY && mouseY <= (sliderY + texture.height)) {
                 dragging = sliderY + texture.height / 2f to mouseY
@@ -83,7 +88,9 @@ abstract class ScrollableElement : Element<Screen.Context>(), MutableSizable, Gu
         return false
     }
 
-    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
+    override fun mouseDragged(event: MouseButtonEvent, mouseX: Double, mouseY: Double): Boolean {
+        val button = event.button()
+
         if (button == 0 && dragging != null) {
             var y = dragging!!.first + mouseY - dragging!!.second
             progress = (y - sliderOriginY - texture.height / 2f) / height
@@ -94,7 +101,9 @@ abstract class ScrollableElement : Element<Screen.Context>(), MutableSizable, Gu
         return false
     }
 
-    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        val button = event.button()
+
         if (button == 0 && dragging != null) {
             dragging = null
 
@@ -148,8 +157,7 @@ abstract class ScrollableElement : Element<Screen.Context>(), MutableSizable, Gu
         }
 
         texture.render(
-            ctx.pose,
-            ctx.buffer,
+            ctx.graphics,
             sliderOriginX,
             (sliderOriginY + (progress * sliderHeight)).toFloat()
         )

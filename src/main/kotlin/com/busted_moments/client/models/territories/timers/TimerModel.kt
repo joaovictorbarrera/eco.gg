@@ -1,15 +1,9 @@
 package com.busted_moments.client.models.territories.timers
 
-import com.busted_moments.buster.api.Territory
-import com.busted_moments.buster.protocol.clientbound.ClientboundSetAttackTimerMarginOfErrorPacket
-import com.busted_moments.buster.protocol.clientbound.ClientboundTerritoryAttackedPacket
-import com.busted_moments.buster.protocol.serverbound.ServerboundTerritoryAttackedPacket
-import com.busted_moments.buster.types.guilds.AttackTimer
 import com.busted_moments.client.Patterns
-import com.busted_moments.client.buster.BusterService
-import com.busted_moments.client.buster.TerritoryList
-import com.busted_moments.client.buster.events.BusterEvent
-import com.busted_moments.client.buster.events.TerritoryEvent
+import com.busted_moments.client.models.territories.Territory
+import com.busted_moments.client.models.territories.TerritoryList
+import com.busted_moments.client.models.territories.events.TerritoryEvent
 import com.busted_moments.client.framework.events.Subscribe
 import com.busted_moments.client.framework.events.post
 import com.wynntils.core.text.type.StyleType
@@ -18,7 +12,6 @@ import com.busted_moments.client.framework.text.Text.matches
 import com.busted_moments.client.framework.text.Text.unwrap
 import com.busted_moments.client.framework.text.get
 import com.busted_moments.client.framework.text.getValue
-import com.busted_moments.client.inline
 import com.busted_moments.client.models.territories.timers.events.TimerEvent
 import com.google.common.collect.SetMultimap
 import com.wynntils.handlers.chat.event.ChatMessageEvent
@@ -42,7 +35,7 @@ import net.essentuan.esl.unsafe
 import java.util.ArrayList
 import java.util.Date
 
-private var marginOfError: Duration = 10.seconds
+private val marginOfError: Duration = 10.seconds
 
 object TimerModel : Set<AttackTimer> {
     private val timers: SetMultimap<String, AttackTimer> =
@@ -114,11 +107,6 @@ object TimerModel : Set<AttackTimer> {
                             timer
                         )
 
-                        inline {
-                            BusterService.send(
-                                ServerboundTerritoryAttackedPacket(timer)
-                            )
-                        }
                     }
 
                     return
@@ -146,12 +134,7 @@ object TimerModel : Set<AttackTimer> {
                         trusted
                     )
 
-                    if (enqueue(timer, territory in queued, TimerEvent.Source.CHAT))
-                        inline {
-                            BusterService.send(
-                                ServerboundTerritoryAttackedPacket(timer)
-                            )
-                        }
+                    enqueue(timer, territory in queued, TimerEvent.Source.CHAT)
 
                     return
                 }
@@ -171,27 +154,7 @@ object TimerModel : Set<AttackTimer> {
 
     @Subscribe
     private fun TimerEvent.ScoreboardAdded.on() {
-        inline {
-            BusterService.send(
-                ServerboundTerritoryAttackedPacket(
-                    timer
-                )
-            )
-        }
-    }
-
-    @Subscribe
-    private fun BusterEvent.Packet.on() {
-        when (packet) {
-            is ClientboundTerritoryAttackedPacket ->
-                enqueue(packet.timer, source = TimerEvent.Source.BUSTER)
-
-            is ClientboundSetAttackTimerMarginOfErrorPacket ->
-                marginOfError = packet.marginOfError
-        }
-
-        if (packet is ClientboundTerritoryAttackedPacket)
-            enqueue(packet.timer, source = TimerEvent.Source.BUSTER)
+        enqueue(timer, source = TimerEvent.Source.SCOREBOARD)
     }
 
     @Subscribe
@@ -257,14 +220,4 @@ object TimerModel : Set<AttackTimer> {
         }
     }
 
-    var AttackTimer.isOwned: Boolean
-        get() =
-            (this as ClientAttackTimer).isOwned
-        private set(value) {
-            (this as ClientAttackTimer).isOwned = value
-        }
-}
-
-interface ClientAttackTimer {
-    var isOwned: Boolean
 }

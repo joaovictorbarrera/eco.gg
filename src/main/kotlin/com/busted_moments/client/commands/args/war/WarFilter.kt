@@ -1,6 +1,6 @@
 package com.busted_moments.client.commands.args.war
 
-import com.busted_moments.client.buster.TerritoryList
+import com.busted_moments.client.models.territories.TerritoryList
 import com.busted_moments.client.commands.args.DurationArgument
 import com.busted_moments.client.commands.args.war.WarFilter.Builder
 import com.busted_moments.client.commands.args.war.WarFilter.Group.Type

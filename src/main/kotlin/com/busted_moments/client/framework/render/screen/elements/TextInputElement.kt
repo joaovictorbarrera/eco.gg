@@ -15,10 +15,12 @@ import com.wynntils.core.text.StyledText
 import com.wynntils.core.text.StyledTextPart
 import com.wynntils.utils.colors.CommonColors
 import com.wynntils.utils.mc.McUtils.mc
-import com.wynntils.utils.render.buffered.BufferedRenderUtils
 import com.wynntils.utils.render.type.TextShadow
 import net.essentuan.esl.tuples.numbers.FloatPair
 import net.minecraft.ChatFormatting
+import net.minecraft.client.input.CharacterEvent
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Style
 import net.minecraft.sounds.SoundEvents
 import kotlin.experimental.ExperimentalTypeInference
@@ -341,19 +343,21 @@ abstract class TextInputElement : Screen.Widget(), MutableSizable {
         return input.indexAt(input.subSequence(0, startIndex).width + ((mouseX - x + 3f) * (1f / scale)))
     }
 
-    override fun charTyped(codePoint: Char, modifiers: Int): Boolean {
+    override fun charTyped(event: CharacterEvent): Boolean {
         if (!isFocused)
             return false
 
-        insert(codePoint.toString())
+        insert(event.codepointAsString())
 
         return true
     }
 
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean =
-        when {
+    override fun keyPressed(event: KeyEvent): Boolean {
+        val keyCode = event.key()
+
+        return when {
             !isFocused -> false
-            McScreen.isCopy(keyCode) -> {
+            event.isCopy() -> {
                 mc().keyboardHandler.clipboard = if (selection != null)
                     input.subSequence(selection!!).toString()
                 else
@@ -362,7 +366,7 @@ abstract class TextInputElement : Screen.Widget(), MutableSizable {
                 true
             }
 
-            McScreen.isPaste(keyCode) -> {
+            event.isPaste() -> {
                 insert(mc().keyboardHandler.clipboard)
 
                 reload()
@@ -370,7 +374,7 @@ abstract class TextInputElement : Screen.Widget(), MutableSizable {
                 true
             }
 
-            McScreen.isCut(keyCode) -> {
+            event.isCut() -> {
                 if (selection != null) {
                     mc().keyboardHandler.clipboard = input.subSequence(selection!!).toString()
                     insert("")
@@ -384,7 +388,7 @@ abstract class TextInputElement : Screen.Widget(), MutableSizable {
                 true
             }
 
-            McScreen.isSelectAll(keyCode) -> {
+            event.isSelectAll() -> {
                 cursor = 0
                 selectionIndex = input.lastIndex
 
@@ -410,7 +414,7 @@ abstract class TextInputElement : Screen.Widget(), MutableSizable {
             }
 
             keyCode == Inputs.KEY_LEFT -> {
-                if (McScreen.hasShiftDown()) {
+                if (event.hasShiftDown()) {
                     if (selection == null)
                         selectionIndex = cursor
                 } else
@@ -430,7 +434,7 @@ abstract class TextInputElement : Screen.Widget(), MutableSizable {
             }
 
             keyCode == Inputs.KEY_RIGHT -> {
-                if (McScreen.hasShiftDown()) {
+                if (event.hasShiftDown()) {
                     if (selection == null)
                         selectionIndex = cursor
                 } else
@@ -451,12 +455,17 @@ abstract class TextInputElement : Screen.Widget(), MutableSizable {
 
             else -> false
         }
+    }
 
     override fun isMouseOver(mouseX: Double, mouseY: Double): Boolean {
         return (mouseX.toFloat() - x) < maxWidth && super.isMouseOver(mouseX, mouseY)
     }
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseClicked(event: MouseButtonEvent, isDoubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
+
         if (((mouseX.toFloat() - x) > maxWidth))
             return false
 
@@ -518,7 +527,7 @@ abstract class TextInputElement : Screen.Widget(), MutableSizable {
         return true
     }
 
-    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
+    override fun mouseDragged(event: MouseButtonEvent, mouseX: Double, mouseY: Double): Boolean {
         if (!dragging)
             return false
 
@@ -532,7 +541,7 @@ abstract class TextInputElement : Screen.Widget(), MutableSizable {
         return true
     }
 
-    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
         dragging = false
 
         return false
@@ -557,42 +566,32 @@ abstract class TextInputElement : Screen.Widget(), MutableSizable {
         x = this@TextInputElement.x
         y = this@TextInputElement.y
 
-        BufferedRenderUtils.drawRect(
-            ctx.pose,
-            ctx.buffer,
-            CommonColors.BLACK,
-            x,
-            y,
-            0f,
-            width,
-            height
+        ctx.graphics.fill(
+            x.toInt(),
+            y.toInt(),
+            (x + width).toInt(),
+            (y + height).toInt(),
+            CommonColors.BLACK.asInt()
         )
 
-        BufferedRenderUtils.drawRectBorders(
-            ctx.pose,
-            ctx.buffer,
-            CommonColors.LIGHT_GRAY,
-            x,
-            y,
-            x + width,
-            y + height,
-            0f,
-            1f
+        ctx.graphics.renderOutline(
+            x.toInt(),
+            y.toInt(),
+            width.toInt(),
+            height.toInt(),
+            CommonColors.LIGHT_GRAY.asInt()
         )
 
         val textX = x + 3f
         val textY = (y + height / 2f - ((TextRenderer.font.lineHeight / 2f) * scale)) + 1f
 
         if (selection != null) {
-            BufferedRenderUtils.drawRect(
-                ctx.pose,
-                ctx.buffer,
-                CommonColors.WHITE,
-                textX + selectionStart,
-                textY - 1.5f,
-                0f,
-                selectionWidth,
-                TextRenderer.font.lineHeight.toFloat()
+            ctx.graphics.fill(
+                (textX + selectionStart).toInt(),
+                (textY - 1.5f).toInt(),
+                (textX + selectionStart + selectionWidth).toInt(),
+                (textY - 1.5f + TextRenderer.font.lineHeight).toInt(),
+                CommonColors.WHITE.asInt()
             )
         }
 

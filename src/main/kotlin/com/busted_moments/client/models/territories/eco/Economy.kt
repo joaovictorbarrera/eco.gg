@@ -1,14 +1,14 @@
 package com.busted_moments.client.models.territories.eco
 
-import com.busted_moments.buster.api.GuildType
-import com.busted_moments.buster.api.Territory
 import com.busted_moments.client.Patterns.PRODUCTION
 import com.busted_moments.client.Patterns.STORAGE
 import com.busted_moments.client.Patterns.TREASURY
 import com.busted_moments.client.Patterns.UPGRADE
-import com.busted_moments.client.buster.GuildList
-import com.busted_moments.client.buster.TerritoryList
-import com.busted_moments.client.framework.wynntils.buster
+import com.busted_moments.client.models.territories.GuildList
+import com.busted_moments.client.models.territories.GuildType
+import com.busted_moments.client.models.territories.Territory
+import com.busted_moments.client.models.territories.TerritoryList
+import com.busted_moments.client.framework.wynntils.territoryResource
 import com.busted_moments.client.framework.text.Text
 import com.busted_moments.client.framework.text.Text.matches
 import com.busted_moments.client.framework.text.get
@@ -100,14 +100,14 @@ class Economy(
 
                     upgrades[type] = level to upgrade
 
-                    resources[type.costResource.buster]!!.cost += upgrade.cost
+                    resources[type.costResource.territoryResource]!!.cost += upgrade.cost
 
                     return@matches
                 }
 
                 STORAGE {
                     resources[
-                        GuildResource.fromSymbol(group("type") ?: "").buster
+                        GuildResource.fromSymbol(group("type") ?: "").territoryResource
                     ]!!.let {
                         it.stored = group("stored")!!.toInt()
                         it.capacity = group("capacity")!!.toInt()
@@ -117,7 +117,7 @@ class Economy(
                 }
 
                 PRODUCTION {
-                    resources[GuildResource.fromName(group("resource")).buster]!!.production =
+                    resources[GuildResource.fromName(group("resource")).territoryResource]!!.production =
                         group("amount")!!.toInt()
 
                     return@matches

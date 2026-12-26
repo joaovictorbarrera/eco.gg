@@ -1,15 +1,15 @@
 package com.busted_moments.mixin;
 
-import com.busted_moments.buster.api.Territory;
-import com.busted_moments.buster.types.guilds.AttackTimer;
-import com.busted_moments.client.buster.TerritoryList;
+import com.busted_moments.client.models.territories.Territory;
+import com.busted_moments.client.models.territories.TerritoryList;
+import com.busted_moments.client.models.territories.timers.AttackTimer;
 import com.busted_moments.client.framework.events.EventsKt;
 import com.busted_moments.client.models.territories.timers.events.TimerEvent;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.scoreboard.ScoreboardSegment;
 import com.wynntils.models.territories.GuildAttackTimerModel;
 import com.wynntils.models.territories.TerritoryAttackTimer;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -42,7 +42,7 @@ public abstract class GuildAttackTimerModelMixin {
            Matcher matcher,
            String shortTerritoryName,
            Optional<TerritoryAttackTimer> chatTimerOpt,
-           TerritoryProfile territoryProfile,
+           TerritoryInfo territoryProfile,
            String fullTerritoryName,
            int minutes,
            int seconds,

@@ -4,10 +4,10 @@ import com.wynntils.core.text.PartStyle
 import com.wynntils.core.text.StyledTextPart
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.ClickEvent
+import net.minecraft.network.chat.FontDescription
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.FormattedCharSink
 
@@ -26,7 +26,7 @@ data class TextPart(
     var data: Long,
     var clickEvent: ClickEvent? = null,
     var hoverEvent: HoverEvent? = null,
-    var font: ResourceLocation? = null,
+    var font: FontDescription? = null,
 ) : FormattedCharSequence {
     constructor(string: String) : this(string, 0L) {
         isInherited = true
@@ -135,19 +135,19 @@ data class TextPart(
         }
 
     fun toStyle(): Style {
-        return Style(
-            TextColor.fromRgb(color),
-            null,
-            isBold,
-            isItalic,
-            isUnderline,
-            isStrikethrough,
-            isObfuscated,
-            clickEvent,
-            hoverEvent,
-            null,
-            font
-        )
+        var style = Style.EMPTY
+            .withColor(TextColor.fromRgb(color))
+            .withBold(isBold)
+            .withItalic(isItalic)
+            .withUnderlined(isUnderline)
+            .withStrikethrough(isStrikethrough)
+            .withObfuscated(isObfuscated)
+
+        clickEvent?.let { style = style.withClickEvent(it) }
+        hoverEvent?.let { style = style.withHoverEvent(it) }
+        font?.let { style = style.withFont(it) }
+
+        return style
     }
 
     override fun accept(sink: FormattedCharSink): Boolean {

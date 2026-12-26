@@ -1,11 +1,10 @@
 package com.busted_moments.client.models.territories.eco
 
-import com.busted_moments.buster.api.GuildType
-import com.busted_moments.buster.api.Territory
-import com.busted_moments.buster.api.Territory.Rating
-import com.busted_moments.buster.api.Territory.Resource
-import com.busted_moments.buster.api.Territory.Storage
-import com.busted_moments.client.buster.FFAList
+import com.busted_moments.client.models.territories.GuildType
+import com.busted_moments.client.models.territories.Territory
+import com.busted_moments.client.models.territories.Territory.Rating
+import com.busted_moments.client.models.territories.Territory.Resource
+import com.busted_moments.client.models.territories.Territory.Storage
 import com.busted_moments.client.features.war.TerritoryHelperMenuFeature
 import com.busted_moments.client.models.territories.TerritoryModel
 import net.essentuan.esl.delegates.final
@@ -41,7 +40,6 @@ data class TerritoryData(
 
     fun ready() {
         ignored = route == null ||
-                (TerritoryHelperMenuFeature.ignoreFFA && name in FFAList) ||
                 name in TerritoryHelperMenuFeature.blacklist
 
         var total = 0f

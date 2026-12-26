@@ -1,7 +1,7 @@
 package com.busted_moments.client.models.territories.eco
 
-import com.busted_moments.buster.api.Territory
-import com.busted_moments.client.buster.TerritoryList
+import com.busted_moments.client.models.territories.Territory
+import com.busted_moments.client.models.territories.TerritoryList
 import com.wynntils.core.components.Models
 import java.util.LinkedList
 import java.util.Queue

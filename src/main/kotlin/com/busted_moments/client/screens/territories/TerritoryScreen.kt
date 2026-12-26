@@ -1,11 +1,11 @@
 package com.busted_moments.client.screens.territories
 
-import com.busted_moments.buster.api.Territory
+import com.busted_moments.client.models.territories.Territory
 import com.busted_moments.client.features.war.TerritoryHelperMenuFeature
-import com.busted_moments.client.features.war.wynntils.PROD_SIZE
 import com.busted_moments.client.framework.Containers
 import com.busted_moments.client.framework.FabricLoader
 import com.busted_moments.client.framework.config.Storage
+import com.busted_moments.client.framework.config.annotations.Category
 import com.busted_moments.client.framework.config.annotations.Persistent
 import com.busted_moments.client.framework.wynntils.wynntils
 import com.busted_moments.client.framework.wynntils.defenseColor
@@ -38,15 +38,14 @@ import com.busted_moments.client.models.territories.eco.TerritoryScanner
 import com.busted_moments.client.screens.territories.search.Criteria
 import com.busted_moments.client.screens.territories.search.TerritorySearch
 import com.google.common.collect.SetMultimap
-import com.mojang.blaze3d.systems.RenderSystem
 import com.wynntils.core.components.Models
+import com.wynntils.core.text.StyledText
 import com.wynntils.mc.event.ContainerSetContentEvent
 import com.wynntils.mc.event.MenuEvent.MenuClosedEvent
 import com.wynntils.utils.MathUtils
 import com.wynntils.utils.mc.McUtils.mc
 import com.wynntils.utils.render.FontRenderer
 import com.wynntils.utils.render.RenderUtils
-import com.wynntils.utils.render.buffered.BufferedRenderUtils
 import com.wynntils.utils.render.type.HorizontalAlignment
 import com.wynntils.utils.render.type.VerticalAlignment
 import me.shedaniel.clothconfig2.impl.EasingMethod
@@ -55,6 +54,7 @@ import net.essentuan.esl.collections.multimap.Multimaps
 import net.essentuan.esl.collections.multimap.hashSetValues
 import net.essentuan.esl.format.truncate
 import net.essentuan.esl.iteration.extensions.iterate
+import net.minecraft.client.input.CharacterEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.contents.PlainTextContents
 import net.minecraft.sounds.SoundEvents
@@ -74,12 +74,14 @@ private const val BACKGROUND_LEFT_MARGINS = 8f
 private const val ITEM_SCALE = 1.45F
 private const val ITEM_WIDTH = (16 * ITEM_SCALE) + 5.3f
 private const val ITEM_HEIGHT = (16 * ITEM_SCALE) + 4.9f
+private const val PROD_SIZE = 10.5f
 private const val MAX_COLS = 9
 
 const val BACK_SLOT = 18
 
 private const val ENTRIES_PER_PAGE = 4
 
+@Category("War")
 object Pinned : Storage {
     @Persistent
     var values = mutableSetOf<String>()
@@ -99,7 +101,7 @@ abstract class TerritoryScreen<T : TerritoryScanner>(
             .hashSetValues()
 
     private var matched: List<Pair<TerritoryData, List<QuickAccess.Option>>> = emptyList()
-    private var output: List<Component> = emptyList()
+    private var output: StyledText? = null
     private var outputWidth: Float = 0f
     private var outputHeight: Float = 0f
 
@@ -257,7 +259,7 @@ abstract class TerritoryScreen<T : TerritoryScanner>(
             }
         }
 
-        output = text.split("\n").map { it.component }
+        output = text
 
         val split = TextRenderer.split(text)
         outputWidth = split.width + 16
@@ -312,12 +314,7 @@ abstract class TerritoryScreen<T : TerritoryScanner>(
 
     final override fun render(ctx: Context): Boolean {
         dynamic {
-            renderBackground(
-                ctx.graphics,
-                ctx.mouseX.toInt(),
-                ctx.mouseY.toInt(),
-                ctx.deltaTracker.realtimeDeltaTicks
-            )
+            renderTransparentBackground(ctx.graphics)
         }
 
         texture background@{
@@ -455,7 +452,7 @@ abstract class TerritoryScreen<T : TerritoryScanner>(
                     if (hovered != null) {
                         var added = false
 
-                        ctx.graphics.renderTooltip(
+                        ctx.graphics.setTooltipForNextFrame(
                             font,
                             getTooltipFromItem(mc(), hovered.item).flatMap {
                                 val contents = it.siblings.getOrNull(0)?.contents ?: it.contents
@@ -574,7 +571,7 @@ abstract class TerritoryScreen<T : TerritoryScanner>(
                     }
 
                     hover {
-                        ctx.graphics.renderTooltip(
+                        ctx.graphics.setTooltipForNextFrame(
                             TextRenderer.font,
                             legend,
                             Optional.empty(),
@@ -594,18 +591,17 @@ abstract class TerritoryScreen<T : TerritoryScanner>(
 
                 renderSidebar(it)
 
-                dynamic {
-                    ctx.pose.pushPose()
-                    ctx.pose.translate(0f, 24.5f, 0f)
+                textbox {
+                    val output = this@TerritoryScreen.output ?: return@textbox false
 
-                    ctx.graphics.renderComponentTooltip(
-                        FontRenderer.getInstance().font,
-                        output,
-                        (this@sidebar.x - outputWidth - 4).toInt(),
-                        (this@background.y - (outputHeight / 4f)).toInt()
-                    )
+                    text = output
+                    padding.all(5f)
+                    resize()
 
-                    ctx.pose.popPose()
+                    x = this@sidebar.x - outputWidth - 4
+                    y = this@background.y - (outputHeight / 4f)
+
+                    true
                 }
             }
         }
@@ -624,10 +620,10 @@ abstract class TerritoryScreen<T : TerritoryScanner>(
         return false
     }
 
-    override fun charTyped(codePoint: Char, modifiers: Int): Boolean {
+    override fun charTyped(event: CharacterEvent): Boolean {
         charTyped?.invoke()
 
-        return super.charTyped(codePoint, modifiers)
+        return super.charTyped(event)
     }
 
     override fun close() {
@@ -645,49 +641,42 @@ abstract class TerritoryScreen<T : TerritoryScanner>(
     ) {
         ctx.pose.pushPose()
         ctx.pose.translate(x, y, 1000f)
+        ctx.graphics.pose().pushMatrix()
+        ctx.graphics.pose().translate(x, y)
 
         if (highlights.isNotEmpty()) {
             val group = highlights.firstOrNull { it.group != -1 }?.group
 
-            if (group != null)
-                BufferedRenderUtils.drawMulticoloredRect(
-                    ctx.pose,
-                    ctx.buffer,
-                    highlights.asSequence()
-                        .filter {
-                            it.group == group
-                        }
-                        .map {
-                            it.color.darken(1.35f).with(alpha = 0.5f).wynntils
-                        }
-                        .toList(),
-                    0f,
-                    0f,
-                    0f,
-                    ITEM_WIDTH,
-                    ITEM_HEIGHT
-                )
+            if (group != null) {
+                val colors = highlights
+                    .filter { it.group == group }
+                    .map { it.color.darken(1.35f).with(alpha = 0.5f) }
+                val segmentWidth = ITEM_WIDTH / colors.size
+
+                colors.forEachIndexed { index, color ->
+                    ctx.graphics.fill(
+                        (segmentWidth * index).toInt(),
+                        0,
+                        (segmentWidth * (index + 1)).toInt(),
+                        ITEM_HEIGHT.toInt(),
+                        color.asInt()
+                    )
+                }
+            }
         }
 
         ctx.pose.pushPose()
         ctx.pose.translate(2.5f, if (hq) 4f else 3f, -1000f)
-
         ctx.pose.scale(ITEM_SCALE, ITEM_SCALE, 1f)
+        ctx.graphics.pose().pushMatrix()
+        ctx.graphics.pose().translate(2.5f, if (hq) 4f else 3f)
+        ctx.graphics.pose().scale(ITEM_SCALE, ITEM_SCALE)
 
-        if (ignored) {
-            RenderSystem.enableBlend()
-            RenderSystem.setShaderColor(1f, 1f, 1f, 0.5f)
-        }
+        ctx.graphics.renderItem(item, 0, 0)
+        if (ignored)
+            ctx.graphics.fill(0, 0, 16, 16, 0x80000000.toInt())
 
-        ctx.graphics.renderItem(
-            item,
-            0,
-            0
-        )
-
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f)
-        RenderSystem.disableBlend()
-
+        ctx.graphics.pose().popMatrix()
         ctx.pose.popPose()
 
         var maxLabelSize = 0.9f
@@ -739,8 +728,7 @@ abstract class TerritoryScreen<T : TerritoryScanner>(
                 }
 
                 it.render(
-                    ctx.pose,
-                    ctx.buffer,
+                    ctx.graphics,
                     x = prodX + (col * 8f) - ((cols * PROD_SIZE) / 2f),
                     y = prodY + (row * 8f),
                     width = PROD_SIZE,
@@ -773,8 +761,7 @@ abstract class TerritoryScreen<T : TerritoryScanner>(
         if (name in Pinned.values)
             Textures.WAYPOINT_MANAGER_ICON.texture.let {
                 it.render(
-                    ctx.pose,
-                    ctx.buffer,
+                    ctx.graphics,
                     ITEM_WIDTH - 9,
                     0f,
                     width = it.width / 1.5f,
@@ -782,6 +769,7 @@ abstract class TerritoryScreen<T : TerritoryScanner>(
                 )
             }
 
+        ctx.graphics.pose().popMatrix()
         ctx.pose.popPose()
 
         ctx.buffer.endLastBatch()
